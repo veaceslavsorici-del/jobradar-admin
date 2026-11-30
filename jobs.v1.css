@@ -1,0 +1,19 @@
+* { box-sizing: border-box; }
+:root { --bg: var(--tg-theme-bg-color, #f6f7f9); --card: var(--tg-theme-secondary-bg-color, #ffffff); --text: var(--tg-theme-text-color, #111111); --muted: var(--tg-theme-hint-color, #6b7280); --accent: var(--tg-theme-button-color, #1a7f37); --accent-text: var(--tg-theme-button-text-color, #ffffff); --line: rgba(127, 127, 127, .25); }
+body { margin: 0; padding: 0 12px 24px; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: 16px; line-height: 1.4; color: var(--text); background: var(--bg); }
+header { position: sticky; top: 0; padding: 12px 0 8px; background: var(--bg); z-index: 1; }
+h1 { margin: 4px 0 0; font-size: 21px; }
+.muted { color: var(--muted); margin: 2px 0 10px; font-size: 14px; }
+.center { text-align: center; margin-top: 32px; }
+input { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--text); font-size: 16px; font-family: inherit; }
+.chips { display: flex; gap: 6px; overflow-x: auto; padding: 10px 0 2px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chips button { flex: none; padding: 7px 12px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); color: var(--text); font-size: 14px; font-family: inherit; }
+.chips button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.card { display: block; width: 100%; text-align: left; margin: 8px 0 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text); font-family: inherit; font-size: 15px; cursor: pointer; }
+.card b { display: block; font-size: 16px; margin-bottom: 2px; }
+.card .salary { font-weight: 600; }
+.card .meta { color: var(--muted); font-size: 13.5px; margin-top: 2px; }
+#more { display: block; width: 100%; margin: 14px 0 0; padding: 13px; border: 0; border-radius: 12px; background: var(--accent); color: var(--accent-text); font-size: 16px; font-weight: 600; font-family: inherit; }
+button.link { display: block; margin: 14px auto 0; border: 0; background: none; color: var(--accent); font-size: 14px; font-family: inherit; }
+[hidden] { display: none !important; }

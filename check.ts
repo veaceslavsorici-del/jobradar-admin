@@ -1,11 +1,12 @@
 // Проверка страницы перед публикацией (CI). Правила — docs/ADMIN_PANEL_PLAN.md в хранилище бота (правки по критику).
-const OURS = ["index.html", "app.v1.js", "answer.html", "answer.v2.js"];
-const ALL = [...OURS, "admin.v1.css", "answer.v2.css"];
+const OURS = ["index.html", "app.v1.js", "answer.html", "answer.v2.js", "jobs.html", "jobs.v1.js"];
+const ALL = [...OURS, "admin.v1.css", "answer.v2.css", "jobs.v1.css"];
 const FORBIDDEN = ["innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "new Function", "localStorage",
   "sessionStorage", "indexedDB", "serviceWorker", 'setAttribute("style"', "setAttribute('style'"];
 // Разрешённые источники: Telegram (скрипт Mini App), функция бота, пространство имён SVG (не запрос, а имя).
 // jobradar.md — ссылка «разместить вакансию» на странице ответа компании (переход, не запрос).
-const ALLOWED_ORIGINS = ["https://telegram.org", "https://grgsfcutzcyflnqogkbj.supabase.co", "http://www.w3.org", "https://jobradar.md"];
+// t.me — переход в бот из мини-приложения «Поиск» (openTelegramLink, не запрос).
+const ALLOWED_ORIGINS = ["https://telegram.org", "https://grgsfcutzcyflnqogkbj.supabase.co", "http://www.w3.org", "https://jobradar.md", "https://t.me"];
 const CSP = `default-src 'none'; script-src 'self' https://telegram.org; style-src 'self'; img-src 'self' data:; connect-src https://grgsfcutzcyflnqogkbj.supabase.co; base-uri 'none'; form-action 'none'`;
 const errors: string[] = [];
 
@@ -38,6 +39,14 @@ if (!answer.includes(`<meta http-equiv="Content-Security-Policy" content="${ANSW
 if (!answer.includes(`<meta name="referrer" content="no-referrer">`)) errors.push("answer.html: нет referrer no-referrer");
 if (/<script(?![^>]*\bsrc=)/.test(answer)) errors.push("answer.html: встроенный <script> без src");
 if (/\sstyle=/.test(answer)) errors.push("answer.html: атрибут style");
+
+// Мини-приложение «Поиск» (F88): скрипт Telegram и свой, данные — только функция бота.
+const JOBS_CSP = `default-src 'none'; script-src 'self' https://telegram.org; style-src 'self'; img-src 'self' data:; connect-src https://grgsfcutzcyflnqogkbj.supabase.co; base-uri 'none'; form-action 'none'`;
+const jobs = await Deno.readTextFile("jobs.html");
+if (!jobs.includes(`<meta http-equiv="Content-Security-Policy" content="${JOBS_CSP}">`)) errors.push("jobs.html: CSP не совпадает с эталоном");
+if (!jobs.includes(`<meta name="referrer" content="no-referrer">`)) errors.push("jobs.html: нет referrer no-referrer");
+if (/<script(?![^>]*\bsrc=)/.test(jobs)) errors.push("jobs.html: встроенный <script> без src");
+if (/\sstyle=/.test(jobs)) errors.push("jobs.html: атрибут style");
 
 if (errors.length) {
   console.error(errors.join("\n"));

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://telegram.org; style-src 'self'; img-src 'self' data:; connect-src https://grgsfcutzcyflnqogkbj.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>JobRadar</title>
+<link rel="stylesheet" href="jobs.v1.css">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="jobs.v1.js" defer></script>
+</head>
+<body>
+<header>
+  <h1 id="title">📡 JobRadar</h1>
+  <p id="count" class="muted"></p>
+  <input type="search" id="q" maxlength="60" autocomplete="off">
+  <div id="chips" class="chips"></div>
+  <div id="cities" class="chips" hidden></div>
+</header>
+<main id="list"></main>
+<p id="empty" class="muted center" hidden></p>
+<button type="button" id="more" hidden></button>
+<button type="button" id="home" class="link" hidden></button>
+</body>
+</html>
