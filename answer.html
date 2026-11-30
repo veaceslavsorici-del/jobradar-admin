@@ -7,14 +7,20 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <title>JobRadar</title>
-<link rel="stylesheet" href="answer.v1.css">
-<script src="answer.v1.js" defer></script>
+<link rel="stylesheet" href="answer.v2.css">
+<script src="answer.v2.js" defer></script>
 </head>
 <body>
 <main>
   <h1>📡 JobRadar</h1>
   <p id="question"></p>
+  <div id="when" hidden>
+    <div id="slots" class="slots"></div>
+    <input type="datetime-local" id="custom" hidden>
+    <input type="text" id="place" maxlength="120" autocomplete="off">
+  </div>
   <button type="button" id="confirm" hidden></button>
+  <button type="button" id="plain" class="secondary" hidden></button>
   <p id="note" class="note"></p>
   <p id="result" class="result" hidden></p>
   <p id="more" hidden><a id="post" rel="noopener"></a></p>

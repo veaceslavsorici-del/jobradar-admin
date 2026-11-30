@@ -1,6 +1,6 @@
 // Проверка страницы перед публикацией (CI). Правила — docs/ADMIN_PANEL_PLAN.md в хранилище бота (правки по критику).
-const OURS = ["index.html", "app.v1.js", "answer.html", "answer.v1.js"];
-const ALL = [...OURS, "admin.v1.css", "answer.v1.css"];
+const OURS = ["index.html", "app.v1.js", "answer.html", "answer.v2.js"];
+const ALL = [...OURS, "admin.v1.css", "answer.v2.css"];
 const FORBIDDEN = ["innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "new Function", "localStorage",
   "sessionStorage", "indexedDB", "serviceWorker", 'setAttribute("style"', "setAttribute('style'"];
 // Разрешённые источники: Telegram (скрипт Mini App), функция бота, пространство имён SVG (не запрос, а имя).

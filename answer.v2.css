@@ -9,3 +9,8 @@ button:disabled { opacity: .6; cursor: default; }
 .result { padding: 16px; border-radius: 12px; background: #fff; border: 1px solid #ddd; }
 a { color: #0b57d0; }
 [hidden] { display: none; }
+.slots { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 0 0 12px; }
+.slots button { display: inline-block; width: auto; padding: 10px 14px; border: 2px solid #1a7f37; border-radius: 10px; background: #fff; color: #1a7f37; font-size: 15px; }
+.slots button.on { background: #1a7f37; color: #fff; }
+input { display: block; width: 100%; margin: 0 0 12px; padding: 12px; border: 1px solid #ccc; border-radius: 10px; font-size: 16px; font-family: inherit; }
+button.secondary { margin-top: 10px; background: #fff; color: #333; border: 1px solid #ccc; font-size: 16px; font-weight: normal; }
