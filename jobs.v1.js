@@ -120,8 +120,9 @@ el("q").addEventListener("input", () => {
 });
 el("more").addEventListener("click", () => { state.page += 1; load(true); });
 
-// Значок JobRadar на главном экране телефона — есть только в Telegram, где это умеет приложение.
-if (app?.addToHomeScreen && app?.checkHomeScreenStatus) {
+// Значок JobRadar на главном экране телефона — есть только в Telegram 8.0+. Ниже 8.0 (и в обычном браузере, где скрипт Telegram
+// называет себя 6.0) checkHomeScreenStatus бросает WebAppMethodUnsupported — без этой проверки страница падала до списка вакансий.
+if (app?.isVersionAtLeast("8.0")) {
   app.checkHomeScreenStatus((status) => {
     if (status !== "missed") return;
     el("home").textContent = text.home;
