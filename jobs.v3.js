@@ -712,14 +712,14 @@ function drawForm() {
   const T = Object.fromEntries(Object.keys(ICON).map((name) => [name, `${ICON[name]} ${L[name]}`]));
   if (creating) {
     return el("profileRows").replaceChildren(
-      field(T.name, v.name || L.none, () => editText("name", T.name, v.name)),
+      field(T.name, v.name || L.none, editName),
       field(T.city, city, () => editChoice("city", T.city, o.cities, v.city, "place")),
       field(T.profession, v.professionText || L.none, () => editProfession("profession", T.profession)),
       field(T.salary, v.salary == null ? L.anySalary : money(v.salary), () => editChoice("salary", T.salary, [{ code: null, label: L.anySalary }, ...o.salaries.map((n) => ({ code: n, label: money(n) }))], v.salary)),
     );
   }
   el("profileRows").replaceChildren(
-    field(T.name, v.name || L.none, () => editText("name", T.name, v.name)),
+    field(T.name, v.name || L.none, editName),
     field(T.city, city, () => editChoice("city", T.city, o.cities, v.city, "place")),
     ...(v.sector !== null ? [field(text.sector, labelOf(o.sectors, v.sector) ?? L.anySector, () => editChoice("sector", text.sector, [{ code: "any", label: L.anySector }, ...o.sectors], v.sector))] : []),
     ...(v.commute !== null ? [field(L.commute, v.commute ? L.yes : L.no, () => editChoice("commute", L.commute, [{ code: true, label: L.yes }, { code: false, label: L.no }], v.commute))] : []),
@@ -916,6 +916,13 @@ async function postCv(body) {
     await loadForm();
     show("me");
   }
+}
+
+// Имя: поле и, как в боте, «👤 Как в Telegram» (имя из Telegram — от бота v1041, без ников и значков).
+function editName() {
+  const { labels: L, values: v } = form;
+  editText("name", `👤 ${L.name}`, v.name);
+  if (L.nameTg && v.tgName) el("editOptions").replaceChildren(option(`${L.nameTg}: ${v.tgName}`, false, () => save("name", v.tgName)));
 }
 
 // Запись одного поля. Ответ — новая форма; ошибка — текст бота на странице правки (или окном); не в группе — лист «Вступить».
