@@ -1504,6 +1504,16 @@ if (has("8.0")) {
   });
 }
 
+// Telegram 7.0+: «Настройки» в меню «⋮» самого Telegram — вкладка «Я», раздел «⚙️ Опции» (как у Spru: настройки в меню приложения).
+if (has("7.0")) {
+  app.SettingsButton.show();
+  app.SettingsButton.onClick(async () => {
+    openTab("me");
+    await loadForm();
+    if (!el("optsHead").hidden) el("optsHead").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+}
+
 show("list");
 recall(reload);
 if (asked.get("tab") === "me") openTab("me"); // после смены языка — назад во вкладку «Я»
