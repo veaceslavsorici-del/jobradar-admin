@@ -1115,9 +1115,12 @@ async function applyJob(job, extra = {}, tries = 0) {
   // Анкеты нет — она во вкладке «Я» (v1028 бота); работодателю там — «в боте».
   if (answer.need === "profile") return sheet(answer.text, { label: answer.button, click: () => { closeSheet(); openTab("me"); } });
   if (answer.need === "phone") return sheet(answer.text, { label: answer.button, click: () => sharePhone(job, extra) });
+  // v1042 бота: «✍️ Написать самому» — как в боте; письмо самому — своя страница с готовым письмом.
+  const selfButton = answer.self && answer.self !== true ? { label: answer.self, click: () => { closeSheet(); applyJob(job, { self: true }); } } : null;
   if (answer.ask === "mail") {
-    return sheet(answer.text, { label: answer.button, click: () => applyJob(job, { mail: true }) }, answer.phone ? copyButton(answer) : null);
+    return sheet(answer.text, { label: answer.button, click: () => applyJob(job, { mail: true }) }, answer.phone ? copyButton(answer) : selfButton, answer.phone ? selfButton : null);
   }
+  if (answer.self === true) return selfMailPage(job, answer);
   // v1037 бота: «📞 Я позвонил» / «📝 Я отправил анкету» — как в боте (отметка отклика на сайте).
   const sent = answer.sent ? { label: answer.sent.label, click: () => vact(job, { act: "sent", value: answer.sent.kind }) } : null;
   if (answer.call) return sheet(answer.text, copyButton(answer), answer.viber ? { label: answer.viberLabel, click: () => app.openLink(answer.viber) } : null, sent);
@@ -1139,6 +1142,18 @@ function sharePhone(job, extra) {
   app.requestContact((shared) => {
     if (shared) applyJob(job, { ...extra, shared: true });
   });
+}
+
+// Письмо компании своими руками (бот v1042, как sendSiteApply): текст, готовое письмо, «✉️ Открыть письмо», «📋 Скопировать почту», Viber,
+// «📨 Я отправил письмо» (отметка отклика на сайте).
+function selfMailPage(job, answer) {
+  closeSheet();
+  textPage(answer.text, answer.letter, [
+    { label: answer.mailLabel, click: () => openOut(answer.mail), main: true },
+    { label: answer.copyEmail, click: () => navigator.clipboard?.writeText(answer.email).catch(() => {}) },
+    ...(answer.viber ? [{ label: answer.viberLabel, click: () => openOut(answer.viber) }] : []),
+    { label: answer.sent.label, click: () => vact(job, { act: "sent", value: answer.sent.kind }) },
+  ], "job");
 }
 
 function copyButton(answer) {
