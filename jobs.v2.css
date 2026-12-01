@@ -58,3 +58,5 @@ body:has(#mapView:not([hidden])) { padding-bottom: 0; }
 button.wide { display: block; width: 100%; margin: 10px 0 0; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text); font-size: 16px; font-weight: 600; font-family: inherit; }
 button.wide.primary { background: var(--green); border-color: var(--green); color: #ffffff; }
 .bar { bottom: 0; }
+/* Длинное название в «Похожих» переносится, а не вылезает за край экрана (живая проверка 01.12: «Asistent/ă pentru procesarea comenzilor»). */
+.chips.wrap button { max-width: 100%; white-space: normal; text-align: left; }
