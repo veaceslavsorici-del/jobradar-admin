@@ -808,11 +808,12 @@ function drawOptions() {
   el("helpHead").textContent = O.labels.help;
   el("helpRows").replaceChildren(
     field(O.labels.help, "", () => textPage(O.labels.help, O.texts.help, [])),
-    field(O.labels.support, "", () => goLink(`${BOT}?start=support`)),
-    field(O.labels.idea, "", () => goLink(`${BOT}?start=idea`)),
-    field(O.labels.review, "", () => goLink(`${BOT}?start=review`)),
+    // v1044 бота: обращения и отзыв — здесь, без перехода в бот (старый бот — экран в чате).
+    field(O.labels.support, "", () => (O.labels.reviewWrite ? supportFlow("problem") : goLink(`${BOT}?start=support`))),
+    field(O.labels.idea, "", () => (O.labels.reviewWrite ? supportFlow("idea") : goLink(`${BOT}?start=idea`))),
+    field(O.labels.review, "", () => (O.labels.reviewWrite ? voteFlow() : goLink(`${BOT}?start=review`))),
     field(O.labels.privacy, "", () => textPage(O.labels.privacy, O.texts.privacy, [
-      { label: O.labels.mydata, click: () => optAct({ act: "mydata" }) },
+      { label: O.labels.mydata, click: myData },
       { label: O.labels.terms, click: () => textPage(O.labels.terms, O.texts.terms, []) },
       { label: O.labels.erase, click: () => erase(), danger: true },
     ])),
@@ -880,6 +881,60 @@ async function setLang(code, recheck) {
   }
   if (answer.group) return groupSheet(answer, () => setLang(code, true));
   followLang(answer.lang);
+}
+
+// Обращение (🆘 / 💡 / ✍️ отзыв словами): вопрос бота, поле текста, ответ бота — листом здесь (бот v1044).
+async function supportFlow(kind, message, recheck) {
+  let answer;
+  try {
+    answer = await postOpts({ act: "support", kind, ...(message ? { text: message } : {}), ...(recheck ? { recheck: true } : {}) });
+  } catch {
+    return sheet(text.fail);
+  }
+  if (answer.group) return groupSheet(answer, () => supportFlow(kind, message, true));
+  if (answer.ask) {
+    editPage(answer.ask);
+    el("editArea").maxLength = answer.max;
+    el("editArea").value = "";
+    el("editArea").hidden = false;
+    el("editSave").hidden = false;
+    el("editSave").onclick = () => { tap(); if (el("editArea").value.trim()) supportFlow(kind, el("editArea").value.trim()); };
+    el("editArea").focus();
+    return;
+  }
+  show("me");
+  sheet(answer.done);
+}
+
+// «⭐ Оставить отзыв»: звёзды (голос за бота, раз в месяц) и «✍️ Написать отзыв».
+async function voteFlow(stars, recheck) {
+  let answer;
+  try {
+    answer = await postOpts({ act: "vote", ...(stars ? { stars } : {}), ...(recheck ? { recheck: true } : {}) });
+  } catch {
+    return sheet(text.fail);
+  }
+  if (answer.group) return groupSheet(answer, () => voteFlow(stars, true));
+  if (answer.ask) {
+    editPage(answer.ask);
+    el("editOptions").replaceChildren(...answer.stars.map((s) => option(s.label, false, () => voteFlow(s.n))), option(answer.write, false, () => supportFlow("review")));
+    return;
+  }
+  show("me");
+  if (has("6.1")) app.HapticFeedback.notificationOccurred("success");
+  sheet(answer.done);
+}
+
+// «📦 Мои данные»: Telegram 8.0+ — файл прямо на телефон (downloadFile по ссылке бота на 10 минут); старый Telegram — файл в чат.
+async function myData() {
+  if (!has("8.0")) return optAct({ act: "mydata" });
+  try {
+    const answer = await postOpts({ act: "mydata", download: true });
+    if (!answer.url) return sheet(answer.done); // бот до v1044: файл уже ушёл в чат — второй раз не шлём
+    app.downloadFile({ url: answer.url, file_name: answer.name });
+  } catch {
+    sheet(text.fail);
+  }
 }
 
 async function optAct(body) {
