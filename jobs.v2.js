@@ -25,14 +25,13 @@ let tab = "list"; // вкладка, к которой возвращает «Н
 let timer = null;
 let me = null; // ответ ?me — один раз на открытие (вкладка «Отклики»)
 let form = null; // ответ ?prof — анкета и радар (вкладка «Я»), после каждой правки — новый
-let pending = null; // правка, которая ждёт вступления в группу
 let map = null;
 // Подпись Telegram — только с первым запросом списка: бот проверяет её и один раз в сутки считает человека (v1010 бота).
 let signed = app?.initData ?? "";
 
 document.documentElement.lang = lang;
 for (const [id, key] of [["title", "title"], ["more", "more"], ["apply", "apply"], ["share", "share"], ["back", "back"], ["appsTitle", "appsTitle"],
-  ["appsSub", "appsSub"], ["appsFoot", "appsFoot"], ["meTitle", "meTitle"], ["profileHead", "profileHead"], ["radarHead", "radarHead"], ["editSave", "save"], ["gateJoin", "join"], ["gateDone", "joined"],
+  ["appsSub", "appsSub"], ["appsFoot", "appsFoot"], ["meTitle", "meTitle"], ["profileHead", "profileHead"], ["radarHead", "radarHead"], ["editSave", "save"],
   ["tabJobs", "tabJobs"], ["tabMap", "tabMap"], ["tabApps", "tabApps"], ["tabMe", "tabMe"]]) el(id).textContent = text[key];
 el("q").placeholder = text.q;
 app?.ready();
@@ -407,13 +406,8 @@ function drawForm() {
 async function save(name, value, recheck) {
   try {
     const answer = await prof({ field: name, value }, recheck);
-    if (answer.group) {
-      pending = { name, value, url: answer.group };
-      el("gateText").textContent = answer.text;
-      el("gate").hidden = false;
-      return;
-    }
-    el("gate").hidden = true;
+    if (answer.group) return groupSheet(answer, () => save(name, value, true));
+    closeSheet();
     if (answer.error) return fault(answer.error);
     form = answer;
     if (has("6.1")) app.HapticFeedback.notificationOccurred("success");
@@ -497,6 +491,77 @@ function askPhone() {
   });
 }
 
+// ── Лист снизу: текст бота и до двух кнопок (подписи — от бота). Один на всё: барьер группы, отклик. ──
+function sheet(message, main, alt) {
+  el("sheetText").textContent = message;
+  for (const [id, button] of [["sheetMain", main], ["sheetAlt", alt]]) {
+    el(id).hidden = !button;
+    if (button) {
+      el(id).textContent = button.label;
+      el(id).onclick = () => { tap(); button.click(); };
+    }
+  }
+  el("sheet").hidden = false;
+  animate(el("sheet"), "rise");
+}
+
+function closeSheet() {
+  el("sheet").hidden = true;
+}
+
+// Не в группе (v911 бота): «📣 Вступить» — ссылка группы, «✅ Я вступил» — то же действие заново с recheck.
+function groupSheet(answer, retry) {
+  sheet(answer.text, { label: text.join, click: () => app.openTelegramLink(answer.group) }, { label: text.joined, click: retry });
+}
+
+// ── «🔥 Откликнуться» внутри приложения (бот v1027, POST ?apply): ответ бота — что сделать дальше. ──
+async function postApply(body) {
+  const response = await fetch(`${API}?apply=1`, { method: "POST", body: JSON.stringify({ initData: app.initData, lang, ...body }) });
+  if (!response.ok) throw new Error(String(response.status));
+  return response.json();
+}
+
+async function applyJob(job, extra = {}, tries = 0) {
+  if (!app?.initData) return goLink(`${BOT}?start=v${job.id}_m`); // вне Telegram — бот, как раньше
+  let answer;
+  try {
+    answer = await postApply({ id: job.id, ...extra });
+  } catch {
+    return sheet(text.fail);
+  }
+  // Номер только что отдан окном Telegram — бот записывает его чуть позже: ещё две попытки.
+  if (answer.need === "phone" && extra.shared && tries < 2) return setTimeout(() => applyJob(job, extra, tries + 1), 1500);
+  if (answer.group) return groupSheet(answer, () => applyJob(job, { ...extra, recheck: true }));
+  if (answer.need === "profile") return sheet(answer.text, { label: answer.button, click: () => goLink(`${BOT}?start=v${job.id}_m`) });
+  if (answer.need === "phone") return sheet(answer.text, { label: answer.button, click: () => sharePhone(job, extra) });
+  if (answer.ask === "mail") {
+    return sheet(answer.text, { label: answer.button, click: () => applyJob(job, { mail: true }) }, answer.phone ? copyButton(answer) : null);
+  }
+  if (answer.call) return sheet(answer.text, copyButton(answer), answer.viber ? { label: answer.viberLabel, click: () => app.openLink(answer.viber) } : null);
+  if (answer.open) return sheet(answer.text, { label: answer.button, click: () => app.openLink(answer.open) });
+  if (answer.done) {
+    sheet(answer.done);
+    if (has("6.1")) app.HapticFeedback.notificationOccurred("success");
+    el("apply").textContent = answer.button ?? text.apply;
+    el("apply").classList.add("done");
+    me = null; // «📨 Отклики» перечитаются
+    return;
+  }
+  sheet(answer.error ?? text.fail);
+}
+
+// Номер — только окном Telegram «Поделиться номером» (6.9+): контакт приходит боту, потом отклик заново.
+function sharePhone(job, extra) {
+  if (!has("6.9")) return goLink(`${BOT}?start=v${job.id}_m`);
+  app.requestContact((shared) => {
+    if (shared) applyJob(job, { ...extra, shared: true });
+  });
+}
+
+function copyButton(answer) {
+  return { label: answer.copy, click: () => navigator.clipboard?.writeText(answer.phone ?? answer.call).catch(() => {}) };
+}
+
 function openMine() {
   state.mine = true;
   state.page = 0;
@@ -569,7 +634,9 @@ function drawJob(job) {
   el("similarHead").textContent = text.similar;
   el("similarHead").hidden = job.similar.length === 0;
   el("similar").replaceChildren(...job.similar.map((item) => chip(`${item.title} · ${item.salary}`, false, () => openJob(item.id))));
-  el("apply").onclick = () => { tap(); goLink(`${BOT}?start=v${job.id}_m`); }; // _m — нажали в приложении (v1010 бота)
+  el("apply").textContent = text.apply;
+  el("apply").classList.remove("done");
+  el("apply").onclick = () => { tap(); applyJob(job); };
   el("share").onclick = () => { tap(); share(job); };
 }
 
@@ -622,8 +689,7 @@ el("q").addEventListener("input", () => {
 });
 el("more").addEventListener("click", () => { state.page += 1; load(true); });
 el("back").addEventListener("click", back);
-el("gateJoin").addEventListener("click", () => { tap(); app.openTelegramLink(pending.url); });
-el("gateDone").addEventListener("click", () => { tap(); save(pending.name, pending.value, true); });
+el("sheetClose").addEventListener("click", () => { tap(); closeSheet(); });
 for (const name of ["list", "map", "apps", "me"]) el(`tab-${name}`).addEventListener("click", () => openTab(name));
 if (has("6.1")) app.BackButton.onClick(back);
 
