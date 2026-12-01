@@ -67,7 +67,33 @@ function show(view) {
     else app.BackButton.hide();
   }
   el("back").hidden = view !== "job" || has("6.1"); // в Telegram — его кнопка «Назад» вверху
+  animate(el(`${view}View`), view === "job" ? "push" : "enter");
+  if (view !== "job") animate(el(`tab-${view}`), "pop");
   window.scrollTo(0, 0);
+}
+
+// Анимация (владелец 01.12: «мы говорили, что бот будет мини-приложением с анимацией»): класс снимается и ставится снова — движение
+// повторяется при каждом показе. Всё движение — в jobs.v2.css; при «уменьшить движение» в телефоне оно выключено там же.
+function animate(node, name) {
+  node.classList.remove(name);
+  void node.offsetWidth;
+  node.classList.add(name);
+}
+
+// Число «набегает» от нуля (как счётчик), ~0,6 с.
+function countUp(node, total, template) {
+  const start = performance.now();
+  const step = (now) => {
+    const k = Math.min(1, (now - start) / 600);
+    node.textContent = template.replace("{n}", String(Math.round(total * (1 - (1 - k) ** 3))));
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+// Мерцающие заготовки карточек, пока список грузится.
+function skeleton() {
+  return Array.from({ length: 4 }, () => tag("", "card ghost"));
 }
 
 function openTab(name) {
@@ -97,10 +123,11 @@ function drawCities(cities) {
   el("cities").hidden = cities.length === 0 || state.near !== null;
 }
 
-function card(job) {
+function card(job, i) {
   const button = document.createElement("button");
   button.type = "button";
-  button.className = "card";
+  button.className = "card rise";
+  button.style.animationDelay = `${Math.min(i, 12) * 40}ms`;
   const title = document.createElement("b");
   title.textContent = `${job.sphere} ${job.title}`;
   const salary = document.createElement("div");
@@ -126,23 +153,33 @@ async function load(append) {
   if (signed) params.set("tg", signed);
   signed = "";
   el("more").disabled = true;
+  if (!append) el("list").replaceChildren(...skeleton());
   try {
     const response = await fetch(`${API}?${params}`);
     if (!response.ok) throw new Error(String(response.status));
     const data = await response.json();
     if (!append) el("list").replaceChildren();
     el("list").append(...data.items.map(card));
-    el("count").textContent = text.count.replace("{n}", String(data.total));
+    if (!append) countUp(el("count"), data.total, text.count);
+    splashOff();
     el("empty").textContent = text.empty;
     el("empty").hidden = data.total > 0;
     el("more").hidden = !data.more;
     if (!append) drawCities(data.cities);
   } catch {
+    el("list").replaceChildren();
     el("empty").textContent = text.fail;
     el("empty").hidden = false;
+    splashOff();
   } finally {
     el("more").disabled = false;
   }
+}
+
+// Заставка с радаром — до первого списка, не меньше 0,7 с (иначе мелькает).
+const splashFrom = performance.now();
+function splashOff() {
+  setTimeout(() => el("splash").classList.add("gone"), Math.max(0, 700 - (performance.now() - splashFrom)));
 }
 
 function reload() {
@@ -168,7 +205,9 @@ function toggleNear() {
     reload();
     return;
   }
+  el("chips").firstChild.classList.add("seek");
   const got = (point) => {
+    el("chips").firstChild.classList.remove("seek");
     if (!point) {
       el("empty").textContent = text.nearNo;
       el("empty").hidden = false;
@@ -267,7 +306,7 @@ function drawApps(apps) {
   el("appsList").replaceChildren(...apps.map((item) => {
     const box = document.createElement("button");
     box.type = "button";
-    box.className = "card app";
+    box.className = "card app rise";
     const icon = tag(item.sphere, "appicon");
     const body = document.createElement("div");
     const title = document.createElement("b");
@@ -277,7 +316,11 @@ function drawApps(apps) {
     company.textContent = item.company ? `🏢 ${item.company}` : "";
     const steps = document.createElement("div");
     steps.className = "steps";
-    steps.append(...item.steps.map((step, i) => tag(step, i === item.steps.length - 1 ? "step last" : "step")));
+    steps.append(...item.steps.map((step, i) => {
+      const chipStep = tag(step, i === item.steps.length - 1 ? "step last" : "step");
+      chipStep.style.animationDelay = `${150 + i * 140}ms`;
+      return chipStep;
+    }));
     body.append(title, company, steps);
     box.append(icon, body);
     box.addEventListener("click", () => { tap(); openJob(item.id); });

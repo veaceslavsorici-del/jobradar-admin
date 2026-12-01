@@ -60,3 +60,42 @@ button.wide.primary { background: var(--green); border-color: var(--green); colo
 .bar { bottom: 0; }
 /* Длинное название в «Похожих» переносится, а не вылезает за край экрана (живая проверка 01.12: «Asistent/ă pentru procesarea comenzilor»). */
 .chips.wrap button { max-width: 100%; white-space: normal; text-align: left; }
+/* ── Анимация (владелец 01.12: «мы говорили, что бот будет мини-приложением с анимацией») ── */
+#splash { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: var(--bg); transition: opacity .45s ease, visibility .45s; }
+#splash.gone { opacity: 0; visibility: hidden; }
+#splash b { font-size: 26px; letter-spacing: .5px; color: var(--text); animation: rise .6s ease both .15s; }
+.radar { position: relative; width: 120px; height: 120px; display: flex; align-items: center; justify-content: center; }
+.radar .dish { font-size: 54px; animation: pop .6s cubic-bezier(.2, 1.6, .4, 1) both; }
+.radar .ring { position: absolute; inset: 0; border: 3px solid var(--green); border-radius: 50%; opacity: 0; animation: wave 1.8s ease-out infinite; }
+.radar .r2 { animation-delay: .6s; }
+.radar .r3 { animation-delay: 1.2s; }
+@keyframes wave { 0% { transform: scale(.35); opacity: .9; } 100% { transform: scale(1.35); opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes pop { 0% { transform: scale(.6); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+@keyframes enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes push { from { opacity: 0; transform: translateX(36px); } to { opacity: 1; transform: none; } }
+@keyframes shimmer { from { background-position: -200% 0; } to { background-position: 200% 0; } }
+@keyframes shine { 0%, 55% { left: -60%; } 100% { left: 130%; } }
+@keyframes breathe { 0%, 100% { box-shadow: 0 0 0 0 rgba(212, 180, 90, .5); } 50% { box-shadow: 0 0 0 6px rgba(212, 180, 90, 0); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+.enter { animation: enter .35s ease both; }
+.push { animation: push .38s cubic-bezier(.2, .8, .2, 1) both; }
+.pop .ti { display: inline-block; animation: pop .45s cubic-bezier(.2, 1.6, .4, 1); }
+.rise { animation: rise .45s ease both; }
+.card.ghost { height: 92px; border-color: transparent; background: linear-gradient(90deg, var(--card) 25%, rgba(127, 127, 127, .18) 50%, var(--card) 75%); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
+.chips button, .card, .bar button, button.wide { transition: transform .12s ease; }
+.chips button:active, .card:active, .bar button:active, button.wide:active { transform: scale(.97); }
+.chips button.seek::before { content: "📡"; display: inline-block; margin-right: 4px; animation: spin 1s linear infinite; }
+.push .hero { animation: rise .4s ease both .05s; }
+.push .rows { animation: rise .4s ease both .12s; }
+.push #jobSections section { animation: rise .4s ease both .2s; }
+.push #similar button { animation: pop .45s cubic-bezier(.2, 1.6, .4, 1) both .3s; }
+.push .icon { animation: pop .6s cubic-bezier(.2, 1.6, .4, 1) both .15s; }
+.bar .primary { position: relative; overflow: hidden; }
+.bar .primary::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 45%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .45), transparent); transform: skewX(-20deg); animation: shine 2.6s ease-in-out infinite 1s; }
+.step { animation: rise .4s ease both; }
+.step.last { animation: rise .4s ease both, breathe 2s ease-in-out infinite 1s; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  #splash { display: none; }
+}
