@@ -1,6 +1,6 @@
 * { box-sizing: border-box; }
 :root { --bg: var(--tg-theme-bg-color, #f6f7f9); --card: var(--tg-theme-secondary-bg-color, #ffffff); --text: var(--tg-theme-text-color, #111111); --muted: var(--tg-theme-hint-color, #6b7280); --accent: var(--tg-theme-button-color, #1a7f37); --accent-text: var(--tg-theme-button-text-color, #ffffff); --link: var(--tg-theme-link-color, #2481cc); --line: rgba(127, 127, 127, .25); --green: #1f9d55; --red: var(--tg-theme-destructive-text-color, #e53935); --top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)); --bottom: calc(var(--tg-safe-area-inset-bottom, 0px) + var(--tg-content-safe-area-inset-bottom, 0px)); }
-body { margin: 0; padding: var(--top) 12px calc(24px + var(--bottom)); font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: 16px; line-height: 1.4; color: var(--text); background: var(--bg); }
+body { margin: 0; padding: var(--top) 12px calc(104px + var(--bottom)); font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: 16px; line-height: 1.4; color: var(--text); background: var(--bg); }
 header { position: sticky; top: 0; padding: 12px 0 8px; background: var(--bg); z-index: 1; }
 h1 { margin: 4px 0 0; font-size: 21px; }
 .muted { color: var(--muted); margin: 2px 0 10px; font-size: 14px; }
@@ -35,10 +35,11 @@ section p { margin: 0; white-space: pre-line; }
 [hidden] { display: none !important; }
 /* v1013: вкладки внизу (макет 3_replies.png), карта, «Отклики», «Я» */
 body { padding-bottom: calc(84px + var(--bottom)); }
-#tabs { position: fixed; left: 0; right: 0; bottom: 0; display: flex; padding: 6px 4px calc(6px + var(--bottom)); background: var(--card); border-top: 1px solid var(--line); z-index: 5; }
-#tabs button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; border: 0; background: none; color: var(--muted); font-size: 12px; font-family: inherit; }
+/* Нижнее меню — плавающая «таблетка», выбранная вкладка подсвечена (владелец 01.12, снимки Spru: «как у Spru»). */
+#tabs { position: fixed; left: 50%; bottom: calc(10px + var(--bottom)); transform: translateX(-50%); width: min(calc(100% - 24px), 440px); display: flex; gap: 2px; padding: 6px; background: var(--card); border-radius: 34px; box-shadow: 0 6px 26px rgba(0, 0, 0, .16); z-index: 5; }
+#tabs button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 0; border: 0; border-radius: 28px; background: none; color: var(--muted); font-size: 12px; font-family: inherit; transition: background .25s ease, color .25s ease; }
 #tabs .ti { font-size: 22px; }
-#tabs button.on { color: var(--accent); font-weight: 700; }
+#tabs button.on { background: rgba(36, 129, 204, .13); color: var(--link); font-weight: 700; }
 #mapView { margin: 0 -12px; }
 .maphead { padding: 10px 12px 6px; margin: 0; }
 #map { height: calc(100vh - 122px - var(--top) - var(--bottom)); min-height: 320px; }
@@ -104,12 +105,16 @@ button.wide.danger { background: var(--red); border-color: var(--red); color: #f
 .radarbox { display: flex; flex-direction: column; gap: 4px; }
 .radarbox b { font-size: 17px; }
 h3.sub { margin: 20px 0 0; font-size: 17px; }
-.rows.form .row { font-weight: 400; }
-.rows.form button.row { width: 100%; border-left: 0; border-right: 0; border-bottom: 0; background: none; color: var(--text); font-family: inherit; font-size: 16px; text-align: left; cursor: pointer; }
-.rows.form button.row:first-child { border-top: 0; }
-.row .label { color: var(--muted); font-size: 14px; flex: none; max-width: 45%; }
-.row .value { text-align: right; overflow-wrap: anywhere; }
+/* Строки анкеты — как настройки у Spru: карточка без рамки, цветной квадратик-значок, подпись тёмная, значение серое и «›». */
+.rows.form { border: 0; border-radius: 20px; box-shadow: 0 1px 3px rgba(0, 0, 0, .05); }
+.rows.form .row { font-weight: 400; border-top: 0; position: relative; min-height: 56px; }
+.rows.form .row + .row::before { content: ""; position: absolute; top: 0; left: 62px; right: 0; border-top: 1px solid var(--line); }
+.rows.form button.row { width: 100%; border: 0; background: none; color: var(--text); font-family: inherit; font-size: 16px; text-align: left; cursor: pointer; }
+.row .label { display: flex; align-items: center; gap: 12px; color: var(--text); font-size: 16px; flex: none; max-width: 55%; }
+.tile { flex: none; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: var(--tint, rgba(127, 127, 127, .14)); font-size: 19px; }
+.row .value { color: var(--muted); text-align: right; overflow-wrap: anywhere; }
 .row .value::after { content: " ›"; color: var(--muted); }
+h3.sub { font-size: 21px; font-weight: 800; }
 .row.chiprow { display: block; }
 .row.chiprow .chips { padding: 6px 0 0; flex-wrap: wrap; }
 textarea { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--text); font-size: 16px; font-family: inherit; resize: vertical; box-sizing: border-box; }

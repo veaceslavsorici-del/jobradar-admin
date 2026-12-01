@@ -460,9 +460,24 @@ function field(label, value, click) {
   const row = document.createElement("button");
   row.type = "button";
   row.className = "row";
-  row.append(tag(label, "label"), tag(String(value), "value"));
+  row.append(tiled(label), tag(String(value), "value"));
   row.addEventListener("click", () => { tap(); click(); });
   return row;
+}
+
+// Подпись «👤 Имя» → цветной квадратик со значком + «Имя» (как у Spru); цвет — по значку, у одного значка всегда один цвет.
+const TINTS = ["#8e5cf7", "#ff3b30", "#0a84ff", "#34c759", "#ff9500", "#ff2d55", "#30b0c7", "#5856d6"];
+function tiled(label) {
+  const box = document.createElement("span");
+  box.className = "label";
+  const icon = label.match(/^(\p{Extended_Pictographic}\uFE0F?)\s*/u);
+  if (icon) {
+    const tile = tag(icon[1], "tile");
+    tile.style.setProperty("--tint", `${TINTS[[...icon[1]].reduce((sum, ch) => sum + ch.codePointAt(0), 0) % TINTS.length]}2e`);
+    box.append(tile);
+  }
+  box.append(document.createTextNode(icon ? label.slice(icon[0].length) : label));
+  return box;
 }
 
 function chipRow(label, chips) {
@@ -471,7 +486,7 @@ function chipRow(label, chips) {
   const box = document.createElement("div");
   box.className = "chips";
   box.append(...chips);
-  if (label) row.append(tag(label, "label"));
+  if (label) row.append(tiled(label));
   row.append(box);
   return row;
 }
