@@ -39,7 +39,9 @@ if (has("8.0")) app.requestFullscreen();
 if (has("7.7")) app.disableVerticalSwipes();
 
 const tap = () => { if (has("6.1")) app.HapticFeedback.impactOccurred("light"); };
-const goLink = (link) => { if (app?.initData) app.openTelegramLink(link); else location.href = link; };
+// Ссылка на бота с меткой (/start …): Telegram пришлёт её боту, бот покажет нужный экран. Без метки в уже открытом чате бот ничего не получает —
+// так «📡 Мой радар» и «✏️ Изменить в боте» не открывались (владелец 01.12). После ссылки приложение закрывается: экран бота — в чате под ним.
+const goLink = (link) => { if (app?.initData) { app.openTelegramLink(link); app.close(); } else location.href = link; };
 
 function chip(label, on, click) {
   const button = document.createElement("button");
@@ -414,8 +416,8 @@ el("q").addEventListener("input", () => {
 });
 el("more").addEventListener("click", () => { state.page += 1; load(true); });
 el("back").addEventListener("click", back);
-el("edit").addEventListener("click", () => { tap(); goLink(BOT); });
-el("radar").addEventListener("click", () => { tap(); goLink(BOT); });
+el("edit").addEventListener("click", () => { tap(); goLink(`${BOT}?start=edit`); }); // бот v1019: меню правки анкеты
+el("radar").addEventListener("click", () => { tap(); goLink(`${BOT}?start=radar`); }); // бот v1019: экран «📡 Мой радар»
 for (const name of ["list", "map", "apps", "me"]) el(`tab-${name}`).addEventListener("click", () => openTab(name));
 if (has("6.1")) app.BackButton.onClick(back);
 
