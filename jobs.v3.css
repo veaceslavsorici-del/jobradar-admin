@@ -60,7 +60,8 @@ body:has(#mapView:not([hidden])) { padding-bottom: 0; }
 button.wide { display: block; width: 100%; margin: 10px 0 0; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text); font-size: 16px; font-weight: 600; font-family: inherit; }
 button.wide.primary { background: var(--green); border-color: var(--green); color: #ffffff; }
 button.wide.danger { background: var(--red); border-color: var(--red); color: #ffffff; }
-.rows.form .row .label + .value:empty::after { content: "›"; } /* опасное — красная (правило 7, v1012 бота) */
+.rows.form .row .label + .value:empty::after { content: "›"; }
+.rows.form .row:has(.value:empty) .label { max-width: none; } /* без значения справа — подпись во всю строку */ /* опасное — красная (правило 7, v1012 бота) */
 .bar { bottom: 0; }
 /* Длинное название в «Похожих» переносится, а не вылезает за край экрана (живая проверка 01.12: «Asistent/ă pentru procesarea comenzilor»). */
 .chips.wrap button { max-width: 100%; white-space: normal; text-align: left; }
@@ -149,3 +150,23 @@ textarea { width: 100%; padding: 11px 12px; border: 1px solid var(--line); borde
 .card.app > div { flex: 1; min-width: 0; }
 .card .del { flex: none; margin: -6px -8px 0 0; padding: 6px 8px; font-size: 18px; opacity: .6; }
 .card .del:active { opacity: 1; }
+
+/* Знакомство при первом входе — как истории у Spru: градиент, полоски, крупный заголовок, колода карточек, большая кнопка внизу */
+.intro { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; padding: calc(var(--top) + 16px) 22px calc(var(--bottom) + 22px); color: #ffffff; background: linear-gradient(165deg, #3b4fe0 0%, #2f80ff 55%, #a9d4ff 100%); transition: opacity .35s ease; }
+.intro.gone { opacity: 0; }
+.intro .bars { display: flex; gap: 6px; }
+.intro .bars span { flex: 1; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .35); overflow: hidden; }
+.intro .bars i { display: block; height: 100%; width: 0; background: #ffffff; }
+.intro .bars .done i { width: 100%; }
+.intro .bars .now i { animation: fill 5s linear forwards; }
+@keyframes fill { from { width: 0; } to { width: 100%; } }
+.intro .skip { position: absolute; right: 16px; top: calc(var(--top) + 30px); border: 0; background: rgba(255, 255, 255, .2); color: #ffffff; width: 36px; height: 36px; border-radius: 18px; font-size: 16px; }
+.intro h2 { margin: 36px 48px 0 0; font-size: 34px; line-height: 1.12; font-weight: 800; }
+.intro p { margin: 14px 0 0; font-size: 17px; opacity: .9; }
+.intro .deck { position: relative; flex: 1; min-height: 220px; }
+.intro .c { position: absolute; left: 50%; top: 50%; width: 170px; height: 210px; border-radius: 28px; background: #ffffff; box-shadow: 0 18px 40px rgba(20, 30, 90, .28); }
+.intro .c1 { transform: translate(-95%, -45%) rotate(-12deg); background: linear-gradient(#ffc4dd 45%, #ffffff 45%); }
+.intro .c2 { transform: translate(-5%, -40%) rotate(10deg); background: linear-gradient(#9ae6b4 45%, #ffffff 45%); }
+.intro .c3 { display: flex; align-items: center; justify-content: center; transform: translate(-50%, -55%); font-size: 88px; animation: floaty 3s ease-in-out infinite; }
+@keyframes floaty { 0%, 100% { transform: translate(-50%, -55%); } 50% { transform: translate(-50%, -62%); } }
+.intro .go { border: 0; border-radius: 30px; padding: 18px; background: #6d3df5; color: #ffffff; font-size: 18px; font-weight: 700; font-family: inherit; box-shadow: 0 10px 24px rgba(109, 61, 245, .45); }

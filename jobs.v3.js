@@ -13,6 +13,29 @@ const TEXT = {
   ro: { title: "📡 Lucru în Moldova", count: "Posturi deschise: {n}", q: "🔎 Profesie sau companie", all: "📍 Toate orașele", allSpheres: "🗂 Toate domeniile", near: "📍 Lângă mine", min: "💰 De la 12 000", part: "⏱ Part-time", noexp: "🎓 Fără experiență", more: "➕ Mai mult", empty: "Nu s-a găsit nimic — scoateți filtrul sau scrieți altfel.", fail: "⚠️ Nu s-a încărcat. Încercați din nou.", home: "📲 Adaugă pe ecranul principal", nearNo: "📍 Locul nu a fost primit — permiteți-l în Telegram și apăsați din nou.", km: "{km} km", map: "Pe hartă ›", similar: "🔎 Posturi similare", apply: "🔥 Aplică", share: "📤 Distribuie", gone: "Postul este deja închis.", back: "◀️ Înapoi", tabJobs: "Posturi", tabMap: "Hartă", tabApps: "Aplicări", tabMe: "Eu", mapCount: "Pe hartă: {n} posturi", open: "Deschide ›", appsTitle: "📨 Aplicările mele", appsSub: "Se vede cine a deschis și cine a răspuns", appsEmpty: "Încă nu ați aplicat — alegeți un post și apăsați «🔥 Aplică».", appsFoot: "📡 Posturile potrivite noi vi le trimite botul", favsHead: "⭐ Favorite", closed: "🔒 închis", meTitle: "👤 Eu", meEmpty: "Încă nu aveți profil — completați-l în bot într-un minut.", profileHead: "👤 Profil", newNote: "📝 Profilul într-un minut: nume, oraș și profesie — iar radarul vă trimite singur posturile potrivite.", create: "✅ Gata", created: "✅ Profilul este gata, radarul este pornit.", radarHead: "📡 Radar", match: "🎯 Vi se potrivesc acum: {n} ›", mine: "🎯 Potrivite pentru mine", mineCount: "🎯 Vi se potrivesc: {n}", sector: "🏘 Sector", type: "💼 Tip de muncă", extra: "➕ Alte profesii", place: "✏️ Sau scrieți localitatea:", save: "✅ Salvează", join: "📣 Intrați în grup", joined: "✅ Am intrat", onlyTelegram: "Deschideți aplicația în Telegram — butonul «📡 JobRadar» din bot." },
   en: { title: "📡 Jobs in Moldova", count: "Open jobs: {n}", q: "🔎 Profession or company", all: "📍 All cities", allSpheres: "🗂 All fields", near: "📍 Near me", min: "💰 From 12 000", part: "⏱ Part-time", noexp: "🎓 No experience", more: "➕ More", empty: "Nothing found — remove a filter or try other words.", fail: "⚠️ Could not load. Please try again.", home: "📲 Add to home screen", nearNo: "📍 No location — allow it in Telegram and tap again.", km: "{km} km", map: "On the map ›", similar: "🔎 Similar jobs", apply: "🔥 Apply", share: "📤 Share", gone: "This job is already closed.", back: "◀️ Back", tabJobs: "Jobs", tabMap: "Map", tabApps: "Applied", tabMe: "Me", mapCount: "On the map: {n} jobs", open: "Open ›", appsTitle: "📨 My applications", appsSub: "See who opened and who replied", appsEmpty: "No applications yet — pick a job and tap «🔥 Apply».", appsFoot: "📡 The bot sends new matching jobs by itself", favsHead: "⭐ Favorites", closed: "🔒 closed", meTitle: "👤 Me", meEmpty: "No profile yet — fill it in the bot in a minute.", profileHead: "👤 Profile", newNote: "📝 A one-minute profile: name, city and profession — and the radar sends matching jobs by itself.", create: "✅ Done", created: "✅ Profile ready, the radar is on.", radarHead: "📡 Radar", match: "🎯 Matching you now: {n} ›", mine: "🎯 For me", mineCount: "🎯 Matching you: {n}", sector: "🏘 Sector", type: "💼 Job type", extra: "➕ More professions", place: "✏️ Or type your place:", save: "✅ Save", join: "📣 Join the group", joined: "✅ I joined", onlyTelegram: "Open the app in Telegram — the «📡 JobRadar» button in the bot." },
 };
+// Знакомство при первом входе — экраны-истории, как у Spru (владелец 01.12, снимки @spru): полоски сверху, заголовок, картинка, кнопка.
+// Только правда о боте; {n} — открытых вакансий сейчас (из первого списка).
+const INTRO = {
+  ru: { next: "Далее", start: "🚀 Начать", slides: [
+    ["📡", "Вакансии со всей Молдовы", "Сайты, каналы Telegram и работодатели — в одном месте. Открыто сейчас: {n}."],
+    ["🎯", "Радар подберёт за вас", "Заполните анкету — новые подходящие вакансии бот пришлёт сам."],
+    ["🔥", "Отклик в одно нажатие", "Компания получит вашу анкету, а вы увидите, когда её открыли и ответили."],
+    ["👤", "Всё под рукой", "Анкета, радар, отклики и настройки — во вкладке «Я»."],
+  ] },
+  ro: { next: "Mai departe", start: "🚀 Începe", slides: [
+    ["📡", "Posturi din toată Moldova", "Site-uri, canale Telegram și angajatori — într-un singur loc. Deschise acum: {n}."],
+    ["🎯", "Radarul caută pentru dvs.", "Completați profilul — botul vă trimite singur posturile potrivite noi."],
+    ["🔥", "Aplicare dintr-o atingere", "Compania primește profilul dvs., iar dvs. vedeți când l-a deschis și a răspuns."],
+    ["👤", "Totul la îndemână", "Profilul, radarul, aplicările și setările — în fila „Eu”."],
+  ] },
+  en: { next: "Next", start: "🚀 Start", slides: [
+    ["📡", "Jobs from all of Moldova", "Job sites, Telegram channels and employers — in one place. Open now: {n}."],
+    ["🎯", "The radar searches for you", "Fill in your profile — the bot sends new matching jobs by itself."],
+    ["🔥", "Apply in one tap", "The company gets your profile, and you see when it was opened and answered."],
+    ["👤", "Everything at hand", "Profile, radar, applications and settings — in the “Me” tab."],
+  ] },
+};
+
 const app = window.Telegram?.WebApp;
 const has = (version) => Boolean(app?.initData) && app.isVersionAtLeast(version); // только внутри Telegram
 const asked = new URLSearchParams(location.search); // ?lang= и ?tab= — после смены языка в «⚙️ Опции» (страница открывается заново)
@@ -24,11 +47,12 @@ const el = (id) => document.getElementById(id);
 // подходящих 0 — общий список (auto: только при первом открытии, дальше — выбор человека).
 // v1036 бота: фильтры — как «🔎 Фильтр» бота (f: salary20, noexp, official, training, weekend), сортировка «💰 Зарплата» (sort: hi / lo),
 // место — как «📍 Город» бота (city: город, «remote», «abroad» со страной country, район Кишинёва «s_<код>»), профессия в сфере (prof).
-const state = { city: "", country: "", f: [], sort: "", q: "", page: 0, near: null, mine: Boolean(window.Telegram?.WebApp?.initData), auto: true, sphere: "", prof: "" };
+const state = { city: "", country: "", f: [], sort: "", q: "", page: 0, near: null, mine: Boolean(window.Telegram?.WebApp?.initData), auto: true, sphere: "", prof: "", co: "", coName: "", widen: "" };
 let feed = { filters: [], sorts: [], labels: {} }; // подписи и числа последнего ответа ?jobs — для кнопок фильтров
 const opened = []; // открытые вакансии по порядку: «Назад» из похожей — к прежней
 let tab = "list"; // вкладка, к которой возвращает «Назад» со страницы вакансии
 let timer = null;
+let widenAsked = ""; // последняя нажатая кнопка расширения — повтор после «✅ Я вступил»
 let listIds = []; // вакансии списка по порядку — для «➡️ Следующая» (v1037 бота)
 let me = null; // ответ ?me — один раз на открытие (вкладка «Отклики»)
 let form = null; // ответ ?prof — анкета и радар (вкладка «Я»), после каждой правки — новый
@@ -129,7 +153,46 @@ function drawChips() {
     chip(text.near, state.near !== null, toggleNear),
     ...feed.filters.map((x) => chip(`${x.label} (${x.count})`, state.f.includes(x.code), () => toggleFilter(x.code))),
     ...feed.sorts.map((x) => chip(x.label, state.sort === x.code, () => pickSort(x.code))),
+    // v1039 бота: «🏢 Компании» — выбранная компания видна на кнопке, повторное нажатие снимает.
+    ...(feed.labels.companies ? [chip(state.co ? `🏢 ${state.coName}` : feed.labels.companies, state.co !== "", () => (state.co ? pickCompany("", "") : openCompanies("")))] : []),
   );
+}
+
+async function openCompanies(q) {
+  let data;
+  try {
+    const response = await fetch(`${API}?companies=1&lang=${lang}&q=${encodeURIComponent(q)}`);
+    if (!response.ok) throw new Error(String(response.status));
+    data = await response.json();
+  } catch {
+    return sheet(text.fail);
+  }
+  editPage(data.title, "list");
+  el("editInput").type = "search";
+  el("editInput").value = q;
+  el("editInput").placeholder = data.search;
+  el("editInput").hidden = false;
+  el("editSave").textContent = data.search;
+  el("editSave").hidden = false;
+  el("editSave").onclick = () => { tap(); openCompanies(el("editInput").value.trim()); };
+  el("editOptions").replaceChildren(...data.items.map((c) => option(c.label, c.key === state.co, () => pickCompany(c.key, c.label.replace(/^🏢 /, "").replace(/ \(\d+\).*$/, "")))));
+}
+
+function pickCompany(key, name) {
+  state.co = key;
+  state.coName = name;
+  state.mine = false;
+  show("list");
+  reload();
+}
+
+// v1039 бота: кнопка расширения под «🎯 Подходят мне», как в боте («🚗 И Кишинёв (+N)»): запись в анкету и радар, затем список заново.
+function drawWiden(data) {
+  const widen = state.mine ? (data.widen ?? [])[0] : undefined;
+  el("widen").hidden = !widen;
+  if (!widen) return;
+  el("widen").textContent = widen.label;
+  el("widen").onclick = () => { tap(); state.widen = widen.kind; reload(); };
 }
 
 // Места — как «📍 Город» бота: «Все города», «🏠 Удалённо (N)», «🌍 Работа за границей (N)», города; Кишинёв — районы, заграница — страны.
@@ -218,7 +281,12 @@ function card(job, i) {
 // v1024 «🎯 Подходят мне»: подбор бота по анкете (POST ?mine с подписью), страницами; фильтры и города к нему не относятся.
 async function fetchList() {
   if (state.mine) {
-    return fetch(`${API}?mine=1`, { method: "POST", body: JSON.stringify({ initData: app.initData, lang, page: state.page }) });
+    const widen = state.widen;
+    const recheck = state.recheck === true;
+    widenAsked = widen;
+    state.widen = "";
+    state.recheck = false;
+    return fetch(`${API}?mine=1`, { method: "POST", body: JSON.stringify({ initData: app.initData, lang, page: state.page, ...(widen ? { widen } : {}), ...(recheck ? { recheck: true } : {}) }) });
   }
   const params = new URLSearchParams({ jobs: "1", lang, page: String(state.page) });
   if (state.city && !state.near) params.set("city", state.city);
@@ -229,6 +297,7 @@ async function fetchList() {
   if (state.q) params.set("q", state.q);
   if (state.sphere) params.set("sphere", state.sphere);
   if (state.prof) params.set("prof", state.prof);
+  if (state.co) params.set("co", state.co);
   if (signed) params.set("tg", signed);
   signed = "";
   return fetch(`${API}?${params}`);
@@ -241,6 +310,10 @@ async function load(append) {
     const response = await fetchList();
     if (!response.ok) throw new Error(String(response.status));
     const data = await response.json();
+    if (data.group) { // расширение поиска — за барьером группы (как любое нажатие в боте)
+      const kind = widenAsked;
+      return groupSheet(data, () => { closeSheet(); state.widen = kind; state.recheck = true; reload(); });
+    }
     const auto = state.auto;
     state.auto = false;
     if (state.mine && (data.ready === false || (auto && data.total === 0))) {
@@ -251,6 +324,7 @@ async function load(append) {
     el("list").append(...data.items.map(card));
     listIds = append ? [...listIds, ...data.items.map((i) => i.id)] : data.items.map((i) => i.id);
     if (!append) countUp(el("count"), data.total, state.mine ? text.mineCount : text.count);
+    if (!append) intro(state.mine ? null : data.total); // в «🎯 Подходят мне» число — не всех вакансий: без него
     splashOff();
     el("empty").textContent = text.empty;
     el("empty").hidden = data.total > 0;
@@ -262,6 +336,8 @@ async function load(append) {
       drawProfs(data.professions ?? []);
     }
     if (!append) drawSpheres(data.spheres ?? []);
+    if (!append) drawWiden(data);
+    if (data.saved) sheet(data.saved);
   } catch {
     el("list").replaceChildren();
     el("empty").textContent = text.fail;
@@ -412,7 +488,80 @@ async function loadMe() {
     }
   }
   drawApps(me.apps);
+  drawRates(me);
   drawFavs(me.favs ?? []);
+}
+
+// v1038 бота: «🌟 Можно оценить работодателя» (звёзды — как «🌟 N» бота), «🗑 Очистить историю», «🌟 Топ работодателей».
+function drawRates(data) {
+  const L = data.labels ?? {};
+  const rate = data.rate ?? [];
+  el("rateHead").hidden = rate.length === 0;
+  el("rateRows").hidden = rate.length === 0;
+  el("rateHead").textContent = L.rate ?? "";
+  el("rateRows").replaceChildren(...rate.map((r) => field(`🌟 ${r.company}`, r.stars ? "⭐".repeat(r.stars) : r.title, () => rateFlow(r.app))));
+  const more = [
+    ...(L.clear && data.apps.some((a) => a.site) ? [field(L.clear, "", clearApps)] : []),
+    ...(L.top ? [field(L.top, "", showTop)] : []),
+  ];
+  el("appsMore").replaceChildren(...more);
+  el("appsMore").hidden = more.length === 0;
+}
+
+async function postMe(body) {
+  const response = await fetch(`${API}?me=1`, { method: "POST", body: JSON.stringify({ initData: app.initData, lang, ...body }) });
+  if (!response.ok) throw new Error(String(response.status));
+  return response.json();
+}
+
+async function rateFlow(appId, stars, recheck) {
+  let answer;
+  try {
+    answer = await postMe({ act: "rate", app: appId, ...(stars ? { stars } : {}), ...(recheck ? { recheck: true } : {}) });
+  } catch {
+    return sheet(text.fail);
+  }
+  if (answer.group) return groupSheet(answer, () => rateFlow(appId, stars, true));
+  if (answer.ask) {
+    editPage(answer.ask, "apps");
+    el("editOptions").replaceChildren(
+      ...answer.stars.map((s) => option(s.label, false, () => rateFlow(appId, s.n))),
+      option(answer.skip, false, () => show("apps")),
+    );
+    return;
+  }
+  show("apps");
+  sheet(answer.done);
+  me = null;
+  loadMe();
+}
+
+async function clearApps(recheck) {
+  try {
+    const answer = await postMe({ act: "clear", ...(recheck === true ? { recheck: true } : {}) });
+    if (answer.group) return groupSheet(answer, () => clearApps(true));
+  } catch {
+    return sheet(text.fail);
+  }
+  me = null;
+  loadMe();
+}
+
+async function showTop() {
+  let answer;
+  try {
+    answer = await postMe({ act: "top" });
+  } catch {
+    return sheet(text.fail);
+  }
+  // Кнопка компании — её открытые вакансии поиском по названию во вкладке «Вакансии» (в боте — «Вакансии: компания»).
+  textPage(answer.text.split("\n")[0], answer.text.split("\n").slice(2).join("\n"), answer.items.map((item) => ({ label: item.label, click: () => {
+    state.q = item.company.toLowerCase();
+    el("q").value = item.company;
+    state.mine = false;
+    openTab("list");
+    reload();
+  } })), "apps");
 }
 
 // v1030 бота: ⭐ избранное — под откликами; закрытая — бледной, с «🔒».
@@ -672,8 +821,8 @@ function drawOptions() {
 const openOut = (link) => { if (has("6.1")) app.openLink(link); else window.open(link, "_blank", "noopener"); };
 
 // Своя страница с текстом бота (кабинет, помощь, политика, условия) и кнопками под ним.
-function textPage(title, body, buttons) {
-  editPage(title);
+function textPage(title, body, buttons, from = "me") {
+  editPage(title, from);
   const note = document.createElement("p");
   note.className = "note doc";
   note.textContent = body;
@@ -785,6 +934,8 @@ function fault(message) {
 let editFrom = "me"; // куда ведёт «Назад» со страницы правки: «Я» или вакансия (v1037: её кнопки бота)
 function editPage(title, from = "me") {
   editFrom = from;
+  el("editSave").textContent = text.save;
+  el("editInput").placeholder = "";
   el("editTitle").textContent = title;
   el("editTitle").classList.toggle("long", title.length > 40); // вопрос бота длинный — заголовок мельче
   el("editError").hidden = true;
@@ -1202,6 +1353,46 @@ if (has("8.0")) {
     el("home").hidden = false;
     el("home").addEventListener("click", () => app.addToHomeScreen());
   });
+}
+
+// Знакомство — один раз на человека (отметка «intro» в CloudStorage Telegram); вне Telegram и в старом Telegram — без него.
+let introAsked = false;
+function intro(total) {
+  if (introAsked || !keeps()) return;
+  introAsked = true;
+  app.CloudStorage.getItem("intro", (error, value) => { if (!error && !value) showIntro(total); });
+}
+
+function showIntro(total) {
+  const words = INTRO[lang];
+  const slides = words.slides.map(([icon, title, body]) => [icon, title, total === null ? body.replace(/\s*[^.]*\{n\}\./, "") : body.replace("{n}", total.toLocaleString("ru-RU").replace(/\u00a0/g, " "))]);
+  let at = 0;
+  let timer = null;
+  el("introBars").replaceChildren(...slides.map(() => { const bar = document.createElement("span"); bar.append(document.createElement("i")); return bar; }));
+  const done = () => {
+    clearTimeout(timer);
+    app.CloudStorage.setItem("intro", "1");
+    el("intro").classList.add("gone");
+    setTimeout(() => { el("intro").hidden = true; }, 350);
+  };
+  const go = (i) => {
+    if (i >= slides.length) return done();
+    at = Math.max(0, i);
+    const [icon, title, body] = slides[at];
+    el("introIcon").textContent = icon;
+    el("introTitle").textContent = title;
+    el("introText").textContent = body;
+    el("introNext").textContent = at === slides.length - 1 ? words.start : words.next;
+    [...el("introBars").children].forEach((bar, n) => { bar.className = n < at ? "done" : n === at ? "now" : ""; });
+    for (const id of ["introTitle", "introText", "introIcon"]) animate(el(id), "rise");
+    clearTimeout(timer);
+    timer = setTimeout(() => go(at + 1), 5000); // как истории: полоска заполняется за 5 с, потом следующий экран
+  };
+  el("introNext").onclick = () => { tap(); go(at + 1); };
+  el("introSkip").onclick = () => { tap(); done(); };
+  el("intro").onclick = (event) => { if (event.target === el("intro")) go(event.clientX < window.innerWidth / 3 ? at - 1 : at + 1); };
+  el("intro").hidden = false;
+  go(0);
 }
 
 // Telegram 8.0+: вернулись в приложение из чата (прислали резюме, дали номер, ответили боту) — свежие «Отклики» и анкета на открытой
