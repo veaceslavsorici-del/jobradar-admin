@@ -1,0 +1,60 @@
+* { box-sizing: border-box; }
+:root { --bg: var(--tg-theme-bg-color, #f6f7f9); --card: var(--tg-theme-secondary-bg-color, #ffffff); --text: var(--tg-theme-text-color, #111111); --muted: var(--tg-theme-hint-color, #6b7280); --accent: var(--tg-theme-button-color, #1a7f37); --accent-text: var(--tg-theme-button-text-color, #ffffff); --link: var(--tg-theme-link-color, #2481cc); --line: rgba(127, 127, 127, .25); --green: #1f9d55; --top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)); --bottom: calc(var(--tg-safe-area-inset-bottom, 0px) + var(--tg-content-safe-area-inset-bottom, 0px)); }
+body { margin: 0; padding: var(--top) 12px calc(24px + var(--bottom)); font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: 16px; line-height: 1.4; color: var(--text); background: var(--bg); }
+header { position: sticky; top: 0; padding: 12px 0 8px; background: var(--bg); z-index: 1; }
+h1 { margin: 4px 0 0; font-size: 21px; }
+.muted { color: var(--muted); margin: 2px 0 10px; font-size: 14px; }
+.center { text-align: center; margin-top: 32px; }
+input { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--text); font-size: 16px; font-family: inherit; }
+.chips { display: flex; gap: 6px; overflow-x: auto; padding: 10px 0 2px; scrollbar-width: none; }
+.chips.wrap { flex-wrap: wrap; overflow: visible; }
+.chips::-webkit-scrollbar { display: none; }
+.chips button { flex: none; padding: 7px 12px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); color: var(--text); font-size: 14px; font-family: inherit; }
+.chips button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.card { display: block; width: 100%; text-align: left; margin: 8px 0 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text); font-family: inherit; font-size: 15px; cursor: pointer; }
+.card b { display: block; font-size: 16px; margin-bottom: 2px; }
+.card .salary { font-weight: 600; }
+.card .meta { color: var(--muted); font-size: 13.5px; margin-top: 2px; }
+#more { display: block; width: 100%; margin: 14px 0 0; padding: 13px; border: 0; border-radius: 12px; background: var(--accent); color: var(--accent-text); font-size: 16px; font-weight: 600; font-family: inherit; }
+button.link { display: block; margin: 14px auto 0; border: 0; background: none; color: var(--link); font-size: 14px; font-family: inherit; }
+button.link.left { margin: 12px 0 0; padding: 0; font-size: 16px; }
+.hero { position: relative; margin: 12px 0 0; padding: 16px 16px 14px; border-radius: 18px; background: linear-gradient(135deg, var(--card), var(--bg)); border: 1px solid var(--line); }
+.badge { display: inline-block; padding: 4px 10px; border-radius: 12px; border: 1px solid #d4b45a; color: #c99a2e; font-size: 13.5px; font-weight: 600; }
+.icon { position: absolute; top: 12px; right: 14px; font-size: 44px; }
+.hero h2 { margin: 18px 56px 2px 0; font-size: 23px; line-height: 1.2; }
+.rows { margin: 12px 0 0; border: 1px solid var(--line); border-radius: 16px; background: var(--card); overflow: hidden; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-top: 1px solid var(--line); }
+.row:first-child { border-top: 0; font-weight: 700; }
+.row button.link { flex: none; margin: 0; font-size: 15px; }
+section h3, #similarHead { margin: 18px 0 4px; font-size: 17px; }
+section p { margin: 0; white-space: pre-line; }
+.bar { position: sticky; bottom: 0; display: flex; gap: 8px; margin: 20px -12px 0; padding: 10px 12px calc(10px + var(--bottom)); background: var(--bg); }
+.bar button { padding: 15px 12px; border: 0; border-radius: 14px; font-size: 17px; font-weight: 700; font-family: inherit; }
+.bar .primary { flex: 1; background: var(--green); color: #ffffff; }
+.bar .secondary { flex: none; background: var(--card); color: var(--text); border: 1px solid var(--line); }
+[hidden] { display: none !important; }
+/* v1013: вкладки внизу (макет 3_replies.png), карта, «Отклики», «Я» */
+body { padding-bottom: calc(84px + var(--bottom)); }
+#tabs { position: fixed; left: 0; right: 0; bottom: 0; display: flex; padding: 6px 4px calc(6px + var(--bottom)); background: var(--card); border-top: 1px solid var(--line); z-index: 5; }
+#tabs button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; border: 0; background: none; color: var(--muted); font-size: 12px; font-family: inherit; }
+#tabs .ti { font-size: 22px; }
+#tabs button.on { color: var(--accent); font-weight: 700; }
+#mapView { margin: 0 -12px; }
+.maphead { padding: 10px 12px 6px; margin: 0; }
+#map { height: calc(100vh - 122px - var(--top) - var(--bottom)); min-height: 320px; }
+body:has(#mapView:not([hidden])) { padding-bottom: 0; }
+.pop b { display: block; margin-bottom: 2px; }
+.pop .link { margin: 6px 0 0; padding: 0; font-size: 15px; }
+.pagehead { margin: 14px 0 0; font-size: 24px; }
+.pagehead .count { float: right; color: var(--muted); font-size: 15px; font-weight: 400; margin-top: 8px; }
+.card.app { display: flex; gap: 12px; align-items: flex-start; }
+.appicon { flex: none; width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: var(--bg); font-size: 26px; }
+.steps { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.step { padding: 4px 10px; border-radius: 12px; background: rgba(31, 157, 85, .15); color: var(--green); font-size: 13.5px; }
+.step.last { background: rgba(212, 180, 90, .2); color: #b8860b; }
+.note, .box { margin: 12px 0 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.note { color: var(--muted); }
+.box .profile { white-space: pre-line; }
+button.wide { display: block; width: 100%; margin: 10px 0 0; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text); font-size: 16px; font-weight: 600; font-family: inherit; }
+button.wide.primary { background: var(--green); border-color: var(--green); color: #ffffff; }
+.bar { bottom: 0; }

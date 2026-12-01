@@ -3,24 +3,68 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://telegram.org; style-src 'self'; img-src 'self' data:; connect-src https://grgsfcutzcyflnqogkbj.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://telegram.org; style-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; connect-src https://grgsfcutzcyflnqogkbj.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>JobRadar</title>
-<link rel="stylesheet" href="jobs.v1.css">
+<link rel="stylesheet" href="jobs.v2.css">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="jobs.v1.js" defer></script>
+<script src="jobs.v2.js" defer></script>
 </head>
 <body>
-<header>
-  <h1 id="title">📡 JobRadar</h1>
-  <p id="count" class="muted"></p>
-  <input type="search" id="q" maxlength="60" autocomplete="off">
-  <div id="chips" class="chips"></div>
-  <div id="cities" class="chips" hidden></div>
-</header>
-<main id="list"></main>
-<p id="empty" class="muted center" hidden></p>
-<button type="button" id="more" hidden></button>
-<button type="button" id="home" class="link" hidden></button>
+<div id="listView">
+  <header>
+    <h1 id="title">📡 JobRadar</h1>
+    <p id="count" class="muted"></p>
+    <input type="search" id="q" maxlength="60" autocomplete="off">
+    <div id="chips" class="chips"></div>
+    <div id="cities" class="chips" hidden></div>
+  </header>
+  <main id="list"></main>
+  <p id="empty" class="muted center" hidden></p>
+  <button type="button" id="more" hidden></button>
+  <button type="button" id="home" class="link" hidden></button>
+</div>
+<div id="mapView" hidden>
+  <p id="mapCount" class="muted maphead"></p>
+  <div id="map"></div>
+</div>
+<div id="appsView" hidden>
+  <h2 class="pagehead"><span id="appsTitle"></span> <span id="appsCount" class="count"></span></h2>
+  <p id="appsSub" class="muted"></p>
+  <div id="appsList"></div>
+  <p id="appsFoot" class="note"></p>
+</div>
+<div id="meView" hidden>
+  <h2 id="meTitle" class="pagehead"></h2>
+  <div id="meText" class="box"></div>
+  <button type="button" id="radar" class="wide primary"></button>
+  <button type="button" id="edit" class="wide"></button>
+</div>
+<div id="jobView" hidden>
+  <button type="button" id="back" class="link left" hidden></button>
+  <p id="jobError" class="muted center" hidden></p>
+  <article id="jobBody" hidden>
+    <div class="hero">
+      <span id="jobChip" class="badge"></span>
+      <span id="jobIcon" class="icon"></span>
+      <h2 id="jobTitle"></h2>
+      <p id="jobCompany" class="muted"></p>
+    </div>
+    <div id="jobRows" class="rows"></div>
+    <div id="jobSections"></div>
+    <h3 id="similarHead" hidden></h3>
+    <div id="similar" class="chips wrap"></div>
+    <div class="bar">
+      <button type="button" id="apply" class="primary"></button>
+      <button type="button" id="share" class="secondary"></button>
+    </div>
+  </article>
+</div>
+<nav id="tabs">
+  <button type="button" id="tab-list"><span class="ti">🔎</span><span id="tabJobs"></span></button>
+  <button type="button" id="tab-map"><span class="ti">🗺</span><span id="tabMap"></span></button>
+  <button type="button" id="tab-apps"><span class="ti">📨</span><span id="tabApps"></span></button>
+  <button type="button" id="tab-me"><span class="ti">👤</span><span id="tabMe"></span></button>
+</nav>
 </body>
 </html>
