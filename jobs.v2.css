@@ -121,6 +121,6 @@ textarea { width: 100%; padding: 11px 12px; border: 1px solid var(--line); borde
 #apply.done { background: var(--card); color: var(--green); border: 1px solid var(--green); }
 #apply.done::after { display: none; }
 /* v1030 бота: ⭐ избранное — кнопка на вакансии и список в «Отклики». */
-.bar .icon { padding: 15px 16px; font-size: 20px; }
-.bar .icon.on { color: #c99a2e; border-color: #d4b45a; }
+.bar .star { padding: 15px 16px; font-size: 20px; }
+.bar .star.on { color: #c99a2e; border-color: #d4b45a; }
 .card.closed { opacity: .55; }

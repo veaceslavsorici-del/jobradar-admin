@@ -33,10 +33,13 @@ let map = null;
 let signed = app?.initData ?? "";
 
 document.documentElement.lang = lang;
-for (const [id, key] of [["title", "title"], ["more", "more"], ["apply", "apply"], ["share", "share"], ["back", "back"], ["appsTitle", "appsTitle"],
+for (const [id, key] of [["title", "title"], ["more", "more"], ["apply", "apply"], ["back", "back"], ["appsTitle", "appsTitle"],
   ["appsSub", "appsSub"], ["appsFoot", "appsFoot"], ["favsHead", "favsHead"], ["meTitle", "meTitle"], ["profileHead", "profileHead"], ["newNote", "newNote"], ["createBtn", "create"], ["radarHead", "radarHead"], ["editSave", "save"],
   ["tabJobs", "tabJobs"], ["tabMap", "tabMap"], ["tabApps", "tabApps"], ["tabMe", "tabMe"]]) el(id).textContent = text[key];
 el("q").placeholder = text.q;
+el("share").textContent = "📤"; // v1030: значком, как ⭐, — «🔥 Откликнуться» остаётся широкой; подпись — для чтения с экрана
+el("share").setAttribute("aria-label", text.share);
+el("fav").setAttribute("aria-label", text.favsHead);
 app?.ready();
 app?.expand();
 if (has("8.0")) app.requestFullscreen();
