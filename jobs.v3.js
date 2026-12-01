@@ -362,7 +362,7 @@ function drawFavs(favs) {
     meta.className = "meta";
     meta.textContent = [item.company && `🏢 ${item.company}`, !item.open && text.closed].filter(Boolean).join(" · ");
     body.append(title, meta);
-    box.append(tag(item.sphere, "appicon"), body);
+    box.append(tag(item.sphere, "appicon"), body, trash(() => unfav(item)));
     if (item.open) box.addEventListener("click", () => { tap(); openJob(item.id); });
     return box;
   }));
@@ -472,27 +472,31 @@ function drawForm() {
   el("matchBtn").textContent = text.match.replace("{n}", String(form.match));
   el("matchBtn").onclick = () => { tap(); openMine(); };
   const city = v.city ? labelOf(o.cities, v.city) : v.place || L.none;
+  // Значок у каждой строки (владелец 01.12: «Добавить иконки к рубрикам») — те же, что в «👤 Я» бота: 👤 Имя, 📍 Город, 🎯 Профессия, 🗓 График,
+  // 💰 Мин. зарплата, 📱 Телефон, ✉️ Почта, 👤 Возраст, 👤 Пол, 📝 О себе. Подпись — от бота, значок — здесь.
+  const ICON = { name: "👤", city: "📍", profession: "🎯", schedule: "🗓", salary: "💰", phone: "📱", email: "✉️", age: "👤", gender: "👤", about: "📝" };
+  const T = Object.fromEntries(Object.keys(ICON).map((name) => [name, `${ICON[name]} ${L[name]}`]));
   if (creating) {
     return el("profileRows").replaceChildren(
-      field(L.name, v.name || L.none, () => editText("name", L.name, v.name)),
-      field(L.city, city, () => editChoice("city", L.city, o.cities, v.city, "place")),
-      field(L.profession, v.professionText || L.none, () => editProfession("profession", L.profession)),
-      field(L.salary, v.salary == null ? L.anySalary : money(v.salary), () => editChoice("salary", L.salary, [{ code: null, label: L.anySalary }, ...o.salaries.map((n) => ({ code: n, label: money(n) }))], v.salary)),
+      field(T.name, v.name || L.none, () => editText("name", T.name, v.name)),
+      field(T.city, city, () => editChoice("city", T.city, o.cities, v.city, "place")),
+      field(T.profession, v.professionText || L.none, () => editProfession("profession", T.profession)),
+      field(T.salary, v.salary == null ? L.anySalary : money(v.salary), () => editChoice("salary", T.salary, [{ code: null, label: L.anySalary }, ...o.salaries.map((n) => ({ code: n, label: money(n) }))], v.salary)),
     );
   }
   el("profileRows").replaceChildren(
-    field(L.name, v.name || L.none, () => editText("name", L.name, v.name)),
-    field(L.city, city, () => editChoice("city", L.city, o.cities, v.city, "place")),
+    field(T.name, v.name || L.none, () => editText("name", T.name, v.name)),
+    field(T.city, city, () => editChoice("city", T.city, o.cities, v.city, "place")),
     ...(v.sector !== null ? [field(text.sector, labelOf(o.sectors, v.sector) ?? L.anySector, () => editChoice("sector", text.sector, [{ code: "any", label: L.anySector }, ...o.sectors], v.sector))] : []),
     ...(v.commute !== null ? [field(L.commute, v.commute ? L.yes : L.no, () => editChoice("commute", L.commute, [{ code: true, label: L.yes }, { code: false, label: L.no }], v.commute))] : []),
-    field(L.profession, v.professionText || L.none, () => editProfession("profession", L.profession)),
-    field(L.schedule, labelOf(o.schedules, v.schedule) ?? L.none, () => editChoice("schedule", L.schedule, o.schedules, v.schedule)),
-    ...(v.salary !== undefined ? [field(L.salary, v.salary == null ? L.anySalary : money(v.salary), () => editChoice("salary", L.salary, [{ code: null, label: L.anySalary }, ...o.salaries.map((n) => ({ code: n, label: money(n) }))], v.salary))] : []),
-    field(L.phone, v.phone || L.none, askPhone),
-    field(L.email, v.email || L.none, () => editText("email", L.email, v.email, "email")),
-    field(L.age, v.age ?? L.none, () => editText("age", L.age, v.age ?? "", "number")),
-    field(L.gender, v.gender ? L[`gender_${v.gender}`] : L.none, () => editChoice("gender", L.gender, [{ code: "m", label: L.gender_m }, { code: "f", label: L.gender_f }], v.gender)),
-    field(L.about, v.about || L.none, () => editText("about", L.about, v.about, "area")),
+    field(T.profession, v.professionText || L.none, () => editProfession("profession", T.profession)),
+    field(T.schedule, labelOf(o.schedules, v.schedule) ?? L.none, () => editChoice("schedule", T.schedule, o.schedules, v.schedule)),
+    ...(v.salary !== undefined ? [field(T.salary, v.salary == null ? L.anySalary : money(v.salary), () => editChoice("salary", T.salary, [{ code: null, label: L.anySalary }, ...o.salaries.map((n) => ({ code: n, label: money(n) }))], v.salary))] : []),
+    field(T.phone, v.phone || L.none, askPhone),
+    field(T.email, v.email || L.none, () => editText("email", T.email, v.email, "email")),
+    field(T.age, v.age ?? L.none, () => editText("age", T.age, v.age ?? "", "number")),
+    field(T.gender, v.gender ? L[`gender_${v.gender}`] : L.none, () => editChoice("gender", T.gender, [{ code: "m", label: L.gender_m }, { code: "f", label: L.gender_f }], v.gender)),
+    field(T.about, v.about || L.none, () => editText("about", T.about, v.about, "area")),
     // v1033 бота: как в «✏️ Изменить» бота — место дома (для «🏠 N км» и «🛣 Как добраться») и резюме (файл — в чате бота).
     ...(L.home ? [field(L.home, v.home ? "✅" : L.none, askHome)] : []),
     ...(L.cv ? [field(L.cv, v.cv ? "✅" : L.none, () => goLink(`${BOT}?start=cv`))] : []),
@@ -652,6 +656,7 @@ function sheet(message, main, alt) {
   for (const [id, button] of [["sheetMain", main], ["sheetAlt", alt]]) {
     el(id).hidden = !button;
     if (button) {
+      if (id === "sheetMain") el(id).className = button.danger ? "wide danger" : "wide primary";
       el(id).textContent = button.label;
       el(id).onclick = () => { tap(); button.click(); };
     }
@@ -750,10 +755,57 @@ function drawApps(apps) {
       return chipStep;
     }));
     body.append(title, company, steps);
-    box.append(icon, body);
+    box.append(icon, body, ...(me.del ? [trash(() => deleteApp(item))] : []));
     box.addEventListener("click", () => { tap(); openJob(item.id); });
     return box;
   }));
+}
+
+// 🗑 на карточке (владелец 01.12, снимок «📨 Мои отклики»: «Добавить кнопку удаление»): span внутри кнопки-карточки — нажатие не открывает вакансию.
+function trash(click) {
+  const del = tag("🗑", "del");
+  del.setAttribute("role", "button");
+  del.addEventListener("click", (event) => { event.stopPropagation(); tap(); click(); });
+  return del;
+}
+
+// Отклик (бот v1034, POST ?appdel): без yes — вопрос бота; отклик на вакансию из бота — отзыв (работодатель узнает, как «🗑 N» в боте),
+// письмо и отклик на сайте — только из списка. Не в группе — «Вступить», как любая правка.
+async function postDel(body) {
+  const response = await fetch(`${API}?appdel=1`, { method: "POST", body: JSON.stringify({ initData: app.initData, lang, ...body }) });
+  if (!response.ok) throw new Error(String(response.status));
+  return response.json();
+}
+
+async function deleteApp(item, extra = {}) {
+  let answer;
+  try {
+    answer = await postDel({ id: item.id, ...extra });
+  } catch {
+    return sheet(text.fail);
+  }
+  if (answer.group) return groupSheet(answer, () => deleteApp(item, { yes: true, recheck: true }));
+  if (answer.confirm) return sheet(answer.confirm, { label: answer.yes, danger: true, click: () => deleteApp(item, { yes: true }) }, { label: answer.no, click: closeSheet });
+  closeSheet();
+  if (answer.error) return sheet(answer.error);
+  if (has("6.1")) app.HapticFeedback.notificationOccurred("success");
+  me = null;
+  loadMe();
+}
+
+// ⭐ из избранного — тем же ?fav, что звезда на вакансии (закрытую вакансию иначе не убрать: она не открывается).
+async function unfav(item, extra = {}) {
+  let answer;
+  try {
+    answer = await postFav({ id: item.id, on: false, ...extra });
+  } catch {
+    return sheet(text.fail);
+  }
+  if (answer.group) return groupSheet(answer, () => unfav(item, { recheck: true }));
+  closeSheet();
+  if (answer.error) return sheet(answer.error);
+  me = null;
+  loadMe();
 }
 
 // ── Вакансия внутри приложения ──

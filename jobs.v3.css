@@ -1,5 +1,5 @@
 * { box-sizing: border-box; }
-:root { --bg: var(--tg-theme-bg-color, #f6f7f9); --card: var(--tg-theme-secondary-bg-color, #ffffff); --text: var(--tg-theme-text-color, #111111); --muted: var(--tg-theme-hint-color, #6b7280); --accent: var(--tg-theme-button-color, #1a7f37); --accent-text: var(--tg-theme-button-text-color, #ffffff); --link: var(--tg-theme-link-color, #2481cc); --line: rgba(127, 127, 127, .25); --green: #1f9d55; --top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)); --bottom: calc(var(--tg-safe-area-inset-bottom, 0px) + var(--tg-content-safe-area-inset-bottom, 0px)); }
+:root { --bg: var(--tg-theme-bg-color, #f6f7f9); --card: var(--tg-theme-secondary-bg-color, #ffffff); --text: var(--tg-theme-text-color, #111111); --muted: var(--tg-theme-hint-color, #6b7280); --accent: var(--tg-theme-button-color, #1a7f37); --accent-text: var(--tg-theme-button-text-color, #ffffff); --link: var(--tg-theme-link-color, #2481cc); --line: rgba(127, 127, 127, .25); --green: #1f9d55; --red: var(--tg-theme-destructive-text-color, #e53935); --top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)); --bottom: calc(var(--tg-safe-area-inset-bottom, 0px) + var(--tg-content-safe-area-inset-bottom, 0px)); }
 body { margin: 0; padding: var(--top) 12px calc(24px + var(--bottom)); font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: 16px; line-height: 1.4; color: var(--text); background: var(--bg); }
 header { position: sticky; top: 0; padding: 12px 0 8px; background: var(--bg); z-index: 1; }
 h1 { margin: 4px 0 0; font-size: 21px; }
@@ -57,6 +57,7 @@ body:has(#mapView:not([hidden])) { padding-bottom: 0; }
 .box .profile { white-space: pre-line; }
 button.wide { display: block; width: 100%; margin: 10px 0 0; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text); font-size: 16px; font-weight: 600; font-family: inherit; }
 button.wide.primary { background: var(--green); border-color: var(--green); color: #ffffff; }
+button.wide.danger { background: var(--red); border-color: var(--red); color: #ffffff; } /* опасное — красная (правило 7, v1012 бота) */
 .bar { bottom: 0; }
 /* Длинное название в «Похожих» переносится, а не вылезает за край экрана (живая проверка 01.12: «Asistent/ă pentru procesarea comenzilor»). */
 .chips.wrap button { max-width: 100%; white-space: normal; text-align: left; }
@@ -124,3 +125,6 @@ textarea { width: 100%; padding: 11px 12px; border: 1px solid var(--line); borde
 .bar .star { padding: 15px 16px; font-size: 20px; }
 .bar .star.on { color: #c99a2e; border-color: #d4b45a; }
 .card.closed { opacity: .55; }
+.card.app > div { flex: 1; min-width: 0; }
+.card .del { flex: none; margin: -6px -8px 0 0; padding: 6px 8px; font-size: 18px; opacity: .6; }
+.card .del:active { opacity: 1; }
