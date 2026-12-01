@@ -9,9 +9,9 @@ const BOT = "https://t.me/Work_Radar_MD_Bot";
 const SITE = "https://jobradar.md";
 const TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 const TEXT = {
-  ru: { title: "📡 Работа в Молдове", count: "Открытых вакансий: {n}", q: "🔎 Профессия или компания", all: "📍 Все города", allSpheres: "🗂 Все сферы", near: "📍 Рядом со мной", min: "💰 От 12 000", part: "⏱ Подработка", noexp: "🎓 Без опыта", more: "➕ Ещё", empty: "Ничего не нашлось — уберите фильтр или напишите иначе.", fail: "⚠️ Не удалось загрузить. Попробуйте ещё раз.", home: "📲 Добавить на главный экран", nearNo: "📍 Место не получено — разрешите его Telegram и нажмите ещё раз.", km: "{km} км", map: "На карте ›", similar: "🔎 Похожие вакансии", apply: "🔥 Откликнуться", share: "📤 Поделиться", gone: "Вакансия уже закрыта.", back: "◀️ Назад", tabJobs: "Вакансии", tabMap: "Карта", tabApps: "Отклики", tabMe: "Я", mapCount: "На карте: {n} вакансий", open: "Открыть ›", appsTitle: "📨 Мои отклики", appsSub: "Видно, кто открыл и кто ответил", appsEmpty: "Откликов пока нет — выберите вакансию и нажмите «🔥 Откликнуться».", appsFoot: "📡 Новые подходящие вакансии бот пришлёт сам", favsHead: "⭐ Избранное", closed: "🔒 закрыта", meTitle: "👤 Я", meEmpty: "Анкеты пока нет — заполните её в боте за минуту.", profileHead: "👤 Анкета", newNote: "📝 Анкета за минуту: имя, город и профессия — и радар сам пришлёт подходящие вакансии.", create: "✅ Готово", created: "✅ Анкета готова, радар включён.", radarHead: "📡 Радар", match: "🎯 Подходят вам сейчас: {n} ›", mine: "🎯 Подходят мне", mineCount: "🎯 Подходят вам: {n}", sector: "🏘 Сектор", type: "💼 Тип работы", extra: "➕ Ещё профессии", place: "✏️ Или напишите своё место:", save: "✅ Сохранить", join: "📣 Вступить в группу", joined: "✅ Я вступил", pickPdf: "📎 Выбрать файл PDF", employerNote: "🏢 Вы — работодатель: ваш кабинет в чате бота. Вернуться к поиску работы — «🔄 Роль» ниже.", onlyTelegram: "Откройте приложение в Telegram — кнопка «📡 JobRadar» в боте." },
-  ro: { title: "📡 Lucru în Moldova", count: "Posturi deschise: {n}", q: "🔎 Profesie sau companie", all: "📍 Toate orașele", allSpheres: "🗂 Toate domeniile", near: "📍 Lângă mine", min: "💰 De la 12 000", part: "⏱ Part-time", noexp: "🎓 Fără experiență", more: "➕ Mai mult", empty: "Nu s-a găsit nimic — scoateți filtrul sau scrieți altfel.", fail: "⚠️ Nu s-a încărcat. Încercați din nou.", home: "📲 Adaugă pe ecranul principal", nearNo: "📍 Locul nu a fost primit — permiteți-l în Telegram și apăsați din nou.", km: "{km} km", map: "Pe hartă ›", similar: "🔎 Posturi similare", apply: "🔥 Aplică", share: "📤 Distribuie", gone: "Postul este deja închis.", back: "◀️ Înapoi", tabJobs: "Posturi", tabMap: "Hartă", tabApps: "Aplicări", tabMe: "Eu", mapCount: "Pe hartă: {n} posturi", open: "Deschide ›", appsTitle: "📨 Aplicările mele", appsSub: "Se vede cine a deschis și cine a răspuns", appsEmpty: "Încă nu ați aplicat — alegeți un post și apăsați «🔥 Aplică».", appsFoot: "📡 Posturile potrivite noi vi le trimite botul", favsHead: "⭐ Favorite", closed: "🔒 închis", meTitle: "👤 Eu", meEmpty: "Încă nu aveți profil — completați-l în bot într-un minut.", profileHead: "👤 Profil", newNote: "📝 Profilul într-un minut: nume, oraș și profesie — iar radarul vă trimite singur posturile potrivite.", create: "✅ Gata", created: "✅ Profilul este gata, radarul este pornit.", radarHead: "📡 Radar", match: "🎯 Vi se potrivesc acum: {n} ›", mine: "🎯 Potrivite pentru mine", mineCount: "🎯 Vi se potrivesc: {n}", sector: "🏘 Sector", type: "💼 Tip de muncă", extra: "➕ Alte profesii", place: "✏️ Sau scrieți localitatea:", save: "✅ Salvează", join: "📣 Intrați în grup", joined: "✅ Am intrat", pickPdf: "📎 Alegeți fișierul PDF", employerNote: "🏢 Sunteți angajator: cabinetul dvs. e în chatul botului. Înapoi la căutarea de lucru — „🔄 Rol” mai jos.", onlyTelegram: "Deschideți aplicația în Telegram — butonul «📡 JobRadar» din bot." },
-  en: { title: "📡 Jobs in Moldova", count: "Open jobs: {n}", q: "🔎 Profession or company", all: "📍 All cities", allSpheres: "🗂 All fields", near: "📍 Near me", min: "💰 From 12 000", part: "⏱ Part-time", noexp: "🎓 No experience", more: "➕ More", empty: "Nothing found — remove a filter or try other words.", fail: "⚠️ Could not load. Please try again.", home: "📲 Add to home screen", nearNo: "📍 No location — allow it in Telegram and tap again.", km: "{km} km", map: "On the map ›", similar: "🔎 Similar jobs", apply: "🔥 Apply", share: "📤 Share", gone: "This job is already closed.", back: "◀️ Back", tabJobs: "Jobs", tabMap: "Map", tabApps: "Applied", tabMe: "Me", mapCount: "On the map: {n} jobs", open: "Open ›", appsTitle: "📨 My applications", appsSub: "See who opened and who replied", appsEmpty: "No applications yet — pick a job and tap «🔥 Apply».", appsFoot: "📡 The bot sends new matching jobs by itself", favsHead: "⭐ Favorites", closed: "🔒 closed", meTitle: "👤 Me", meEmpty: "No profile yet — fill it in the bot in a minute.", profileHead: "👤 Profile", newNote: "📝 A one-minute profile: name, city and profession — and the radar sends matching jobs by itself.", create: "✅ Done", created: "✅ Profile ready, the radar is on.", radarHead: "📡 Radar", match: "🎯 Matching you now: {n} ›", mine: "🎯 For me", mineCount: "🎯 Matching you: {n}", sector: "🏘 Sector", type: "💼 Job type", extra: "➕ More professions", place: "✏️ Or type your place:", save: "✅ Save", join: "📣 Join the group", joined: "✅ I joined", pickPdf: "📎 Choose a PDF file", employerNote: "🏢 You are an employer: your account is in the bot chat. Back to job search — “🔄 Role” below.", onlyTelegram: "Open the app in Telegram — the «📡 JobRadar» button in the bot." },
+  ru: { title: "📡 Работа в Молдове", count: "Открытых вакансий: {n}", q: "🔎 Профессия или компания", all: "📍 Все города", allSpheres: "🗂 Все сферы", near: "📍 Рядом со мной", min: "💰 От 12 000", part: "⏱ Подработка", noexp: "🎓 Без опыта", more: "➕ Ещё", empty: "Ничего не нашлось — уберите фильтр или напишите иначе.", fail: "⚠️ Не удалось загрузить. Попробуйте ещё раз.", home: "📲 Добавить на главный экран", nearNo: "📍 Место не получено — разрешите его Telegram и нажмите ещё раз.", km: "{km} км", map: "На карте ›", similar: "🔎 Похожие вакансии", apply: "🔥 Откликнуться", share: "📤 Поделиться", gone: "Вакансия уже закрыта.", back: "◀️ Назад", tabJobs: "Вакансии", tabMap: "Карта", tabApps: "Отклики", tabMe: "Я", mapCount: "На карте: {n} вакансий", open: "Открыть ›", appsTitle: "📨 Мои отклики", appsSub: "Видно, кто открыл и кто ответил", appsEmpty: "Откликов пока нет — выберите вакансию и нажмите «🔥 Откликнуться».", appsFoot: "📡 Новые подходящие вакансии бот пришлёт сам", favsHead: "⭐ Избранное", closed: "🔒 закрыта", meTitle: "👤 Я", meEmpty: "Анкеты пока нет — заполните её в боте за минуту.", profileHead: "👤 Анкета", newNote: "📝 Анкета за минуту: имя, город и профессия — и радар сам пришлёт подходящие вакансии.", create: "✅ Готово", created: "✅ Анкета готова, радар включён.", radarHead: "📡 Радар", match: "🎯 Подходят вам сейчас: {n} ›", mine: "🎯 Подходят мне", mineCount: "🎯 Подходят вам: {n}", sector: "🏘 Сектор", type: "💼 Тип работы", extra: "➕ Ещё профессии", place: "✏️ Или напишите своё место:", save: "✅ Сохранить", join: "📣 Вступить в группу", joined: "✅ Я вступил", pickPdf: "📎 Выбрать файл PDF", onlyTelegram: "Откройте приложение в Telegram — кнопка «📡 JobRadar» в боте.", botSay: "✍️ Напишите ответ…" },
+  ro: { title: "📡 Lucru în Moldova", count: "Posturi deschise: {n}", q: "🔎 Profesie sau companie", all: "📍 Toate orașele", allSpheres: "🗂 Toate domeniile", near: "📍 Lângă mine", min: "💰 De la 12 000", part: "⏱ Part-time", noexp: "🎓 Fără experiență", more: "➕ Mai mult", empty: "Nu s-a găsit nimic — scoateți filtrul sau scrieți altfel.", fail: "⚠️ Nu s-a încărcat. Încercați din nou.", home: "📲 Adaugă pe ecranul principal", nearNo: "📍 Locul nu a fost primit — permiteți-l în Telegram și apăsați din nou.", km: "{km} km", map: "Pe hartă ›", similar: "🔎 Posturi similare", apply: "🔥 Aplică", share: "📤 Distribuie", gone: "Postul este deja închis.", back: "◀️ Înapoi", tabJobs: "Posturi", tabMap: "Hartă", tabApps: "Aplicări", tabMe: "Eu", mapCount: "Pe hartă: {n} posturi", open: "Deschide ›", appsTitle: "📨 Aplicările mele", appsSub: "Se vede cine a deschis și cine a răspuns", appsEmpty: "Încă nu ați aplicat — alegeți un post și apăsați «🔥 Aplică».", appsFoot: "📡 Posturile potrivite noi vi le trimite botul", favsHead: "⭐ Favorite", closed: "🔒 închis", meTitle: "👤 Eu", meEmpty: "Încă nu aveți profil — completați-l în bot într-un minut.", profileHead: "👤 Profil", newNote: "📝 Profilul într-un minut: nume, oraș și profesie — iar radarul vă trimite singur posturile potrivite.", create: "✅ Gata", created: "✅ Profilul este gata, radarul este pornit.", radarHead: "📡 Radar", match: "🎯 Vi se potrivesc acum: {n} ›", mine: "🎯 Potrivite pentru mine", mineCount: "🎯 Vi se potrivesc: {n}", sector: "🏘 Sector", type: "💼 Tip de muncă", extra: "➕ Alte profesii", place: "✏️ Sau scrieți localitatea:", save: "✅ Salvează", join: "📣 Intrați în grup", joined: "✅ Am intrat", pickPdf: "📎 Alegeți fișierul PDF", onlyTelegram: "Deschideți aplicația în Telegram — butonul «📡 JobRadar» din bot.", botSay: "✍️ Scrieți răspunsul…" },
+  en: { title: "📡 Jobs in Moldova", count: "Open jobs: {n}", q: "🔎 Profession or company", all: "📍 All cities", allSpheres: "🗂 All fields", near: "📍 Near me", min: "💰 From 12 000", part: "⏱ Part-time", noexp: "🎓 No experience", more: "➕ More", empty: "Nothing found — remove a filter or try other words.", fail: "⚠️ Could not load. Please try again.", home: "📲 Add to home screen", nearNo: "📍 No location — allow it in Telegram and tap again.", km: "{km} km", map: "On the map ›", similar: "🔎 Similar jobs", apply: "🔥 Apply", share: "📤 Share", gone: "This job is already closed.", back: "◀️ Back", tabJobs: "Jobs", tabMap: "Map", tabApps: "Applied", tabMe: "Me", mapCount: "On the map: {n} jobs", open: "Open ›", appsTitle: "📨 My applications", appsSub: "See who opened and who replied", appsEmpty: "No applications yet — pick a job and tap «🔥 Apply».", appsFoot: "📡 The bot sends new matching jobs by itself", favsHead: "⭐ Favorites", closed: "🔒 closed", meTitle: "👤 Me", meEmpty: "No profile yet — fill it in the bot in a minute.", profileHead: "👤 Profile", newNote: "📝 A one-minute profile: name, city and profession — and the radar sends matching jobs by itself.", create: "✅ Done", created: "✅ Profile ready, the radar is on.", radarHead: "📡 Radar", match: "🎯 Matching you now: {n} ›", mine: "🎯 For me", mineCount: "🎯 Matching you: {n}", sector: "🏘 Sector", type: "💼 Job type", extra: "➕ More professions", place: "✏️ Or type your place:", save: "✅ Save", join: "📣 Join the group", joined: "✅ I joined", pickPdf: "📎 Choose a PDF file", onlyTelegram: "Open the app in Telegram — the «📡 JobRadar» button in the bot.", botSay: "✍️ Type your answer…" },
 };
 // Знакомство при первом входе — экраны-истории, как у Spru (владелец 01.12, снимки @spru): полоски сверху, заголовок, картинка, кнопка.
 // Только правда о боте; {n} — открытых вакансий сейчас (из первого списка).
@@ -689,14 +689,158 @@ function chipRow(label, chips) {
   return row;
 }
 
-// Работодатель (v1043 бота): кабинет — в чате бота; здесь — строка об этом и «⚙️ Опции» / «❓ Помощь» (сменить роль обратно — «🔄 Роль»).
-function drawEmployer() {
-  el("meEmpty").textContent = text.employerNote;
-  el("meEmpty").hidden = false;
-  el("meForm").hidden = false;
-  for (const id of ["topRows", "profileHead", "newNote", "profileRows", "createBtn", "radarHead", "radarRows"]) el(id).hidden = true;
-  drawOptions();
+// ── Кабинет работодателя (бот v1046, POST ?screen; владелец 01.12: «Быстро: экраны бота»): те же экраны, что в чате бота — текст, кнопки
+// под ним, нижнее меню и поле ответа. Нажатие и ответ идут тому же коду бота; сменил роль на соискателя — вкладка снова анкета. ──
+let botScreens = [];
+let botMenu = [];
+
+async function postScreen(body) {
+  const response = await fetch(`${API}?screen=1`, { method: "POST", body: JSON.stringify({ initData: app.initData, lang, ...body }) });
+  if (!response.ok) throw new Error(String(response.status));
+  return response.json();
 }
+
+function drawEmployer() {
+  el("meEmpty").hidden = true;
+  el("meForm").hidden = true;
+  el("botView").hidden = false;
+  el("botText").placeholder = text.botSay;
+  botAct({});
+}
+
+// tapped — экран, под которым нажали кнопку: правка его кнопок (editMessageReplyMarkup) меняет его на месте; новые и переписанные экраны
+// заменяют прежние; нет ни тех, ни других (только всплывающая строка) — экраны остаются.
+async function botAct(body, tapped = null) {
+  let answer;
+  try {
+    answer = await postScreen(body);
+  } catch {
+    return sheet(text.fail);
+  }
+  if (!answer.employer) {
+    el("botView").hidden = true;
+    return loadForm();
+  }
+  if (followLang(answer.lang)) return;
+  if (answer.menu) botMenu = answer.menu;
+  const next = [];
+  for (const screen of answer.screens) {
+    if (screen.edit === "markup") {
+      if (tapped) tapped.buttons = screen.buttons;
+    } else {
+      next.push(screen);
+    }
+  }
+  if (next.length > 0) botScreens = next;
+  drawBot();
+  if (next.length > 0) window.scrollTo(0, 0);
+  if (answer.toast) sheet(answer.toast.text);
+}
+
+function drawBot() {
+  el("botScreens").replaceChildren(...botScreens.map(botCard));
+  el("botMenu").replaceChildren(...botMenu.flat().map((b) => {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = b.style === "success" ? "chip on" : "chip";
+    chip.textContent = b.text;
+    chip.addEventListener("click", () => { tap(); if (b.request_contact) botContact(); else botAct({ text: b.text }); });
+    return chip;
+  }));
+}
+
+function botCard(screen) {
+  const card = document.createElement("div");
+  card.className = "botcard";
+  if (screen.photo) {
+    const picture = document.createElement("img");
+    picture.src = screen.photo;
+    picture.alt = "";
+    card.append(picture);
+  }
+  if (screen.text) {
+    const body = document.createElement("p");
+    if (screen.html) body.append(safeHtml(screen.text));
+    else body.textContent = screen.text;
+    card.append(body);
+  }
+  for (const row of screen.buttons) {
+    const line = document.createElement("div");
+    line.className = "botrow";
+    for (const b of row) {
+      const node = document.createElement("button");
+      node.type = "button";
+      node.className = b.style === "success" ? "botbtn primary" : b.style === "danger" ? "botbtn danger" : "botbtn";
+      node.textContent = b.text;
+      node.addEventListener("click", () => { tap(); botPress(b, screen); });
+      line.append(node);
+    }
+    card.append(line);
+  }
+  return card;
+}
+
+// Кнопка под экраном — как в чате: нажатие — боту, ссылка на сам бот (t.me/…?start= или jobradar.md/…) — экран бота здесь же («/start …»),
+// другая ссылка — открыть, «Скопировать» — в буфер, «Telegram» (выбор чата) — окно выбора чата.
+function botPress(b, screen) {
+  if (b.callback_data) return botAct({ data: b.callback_data }, screen);
+  if (b.copy_text) return copyText(b.copy_text.text);
+  if (b.switch_inline_query_chosen_chat) return has("6.7") && app.switchInlineQuery(b.switch_inline_query_chosen_chat.query, ["users", "groups", "channels"]);
+  const url = b.url ?? b.web_app?.url ?? b.login_url?.url;
+  if (!url) return;
+  const start = botStart(url);
+  if (start !== null) return botAct({ text: start ? `/start ${start}` : "/start" });
+  if (url.startsWith("https://t.me/")) return app.openTelegramLink(url);
+  openOut(url);
+}
+
+function botStart(url) {
+  const link = new URL(url);
+  if (link.origin + link.pathname === BOT) return link.searchParams.get("start") ?? "";
+  if (link.origin === SITE && link.pathname.length > 1) return link.pathname.slice(1);
+  return null;
+}
+
+// Кнопка «📱 Мой номер» нижнего меню: номер уходит окном Telegram в чат бота, экран здесь обновляется после.
+function botContact() {
+  if (!has("6.9")) return;
+  app.requestContact((shared) => { if (shared) setTimeout(() => botAct({}), 1500); });
+}
+
+// Текст бота с разметкой HTML (жирный, курсив, ссылки, цитата) — новыми элементами, только из этого списка; остальное — простым текстом.
+const SAFE_TAGS = { B: "b", STRONG: "b", I: "i", EM: "i", U: "u", INS: "u", S: "s", STRIKE: "s", DEL: "s", CODE: "code", PRE: "pre", BLOCKQUOTE: "blockquote" };
+function safeHtml(html) {
+  const copy = (from, to) => {
+    for (const node of from.childNodes) {
+      if (node.nodeType === Node.TEXT_NODE) {
+        to.append(node.textContent);
+      } else if (node.nodeType === Node.ELEMENT_NODE && node.tagName === "A" && /^https:/.test(node.getAttribute("href") ?? "")) {
+        const href = node.getAttribute("href");
+        const link = document.createElement("a");
+        link.href = "#";
+        link.addEventListener("click", (event) => { event.preventDefault(); botPress({ url: href }); });
+        copy(node, link);
+        to.append(link);
+      } else if (node.nodeType === Node.ELEMENT_NODE) {
+        const tagName = SAFE_TAGS[node.tagName];
+        const box = tagName ? document.createElement(tagName) : to;
+        copy(node, box);
+        if (box !== to) to.append(box);
+      }
+    }
+  };
+  const fragment = document.createDocumentFragment();
+  copy(new DOMParser().parseFromString(html, "text/html").body, fragment);
+  return fragment;
+}
+
+el("botSend").addEventListener("click", () => {
+  const value = el("botText").value.trim();
+  if (!value) return;
+  tap();
+  el("botText").value = "";
+  botAct({ text: value });
+});
 
 function drawForm() {
   const { labels: L, values: v, options: o } = form;
@@ -836,7 +980,7 @@ function invitePage() {
     ...(has("8.0") ? [{ label: "Telegram", click: () => shareInvite(), main: true }] : []),
     { label: "WhatsApp", click: () => openOut(I.whatsapp) },
     { label: "Facebook", click: () => openOut(I.facebook) },
-    { label: I.copyLabel, click: () => copyInvite(I.copy) },
+    { label: I.copyLabel, click: () => copyText(I.copy) },
   ]);
 }
 
@@ -851,7 +995,7 @@ async function shareInvite(recheck) {
   app.shareMessage(answer.id);
 }
 
-function copyInvite(value) {
+function copyText(value) {
   navigator.clipboard?.writeText(value).then(() => { if (has("6.1")) app.HapticFeedback.notificationOccurred("success"); }).catch(() => {});
 }
 
@@ -882,7 +1026,7 @@ function rolePage() {
   );
 }
 
-// «🏢 Я работодатель»: роль меняется здесь, кабинет работодателя — в чате бота (решение владельца 21.10): лист с «💬 Открыть чат».
+// «🏢 Я работодатель»: роль меняется здесь, кабинет работодателя — экранами бота во вкладке «👤 Я» (бот v1046).
 async function setRole(value, recheck) {
   let answer;
   try {
@@ -892,8 +1036,7 @@ async function setRole(value, recheck) {
   }
   if (answer.group) return groupSheet(answer, () => setRole(value, true));
   show("me");
-  if (answer.done) sheet(answer.done, { label: answer.chat, click: () => goLink(BOT) });
-  await loadForm();
+  await loadForm(); // v1046: работодатель — кабинет экранами бота здесь же
 }
 
 async function setLang(code, recheck) {

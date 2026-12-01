@@ -170,3 +170,20 @@ textarea { width: 100%; padding: 11px 12px; border: 1px solid var(--line); borde
 .intro .c3 { display: flex; align-items: center; justify-content: center; transform: translate(-50%, -55%); font-size: 88px; animation: floaty 3s ease-in-out infinite; }
 @keyframes floaty { 0%, 100% { transform: translate(-50%, -55%); } 50% { transform: translate(-50%, -62%); } }
 .intro .go { border: 0; border-radius: 30px; padding: 18px; background: #6d3df5; color: #ffffff; font-size: 18px; font-weight: 700; font-family: inherit; box-shadow: 0 10px 24px rgba(109, 61, 245, .45); }
+/* Кабинет работодателя — экраны бота (бот v1046): карточка с текстом, кнопки рядами, нижнее меню, поле ответа. */
+.botcard { margin: 12px 0 0; padding: 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
+.botcard img { display: block; width: 100%; margin: 0 0 10px; border-radius: 12px; }
+.botcard p { margin: 0 0 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.botcard a { color: var(--link); }
+.botcard blockquote { margin: 6px 0; padding: 0 0 0 10px; border-left: 3px solid var(--line); }
+.botrow { display: flex; gap: 8px; margin: 8px 0 0; }
+.botbtn { flex: 1; min-width: 0; padding: 11px 8px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--text); font-size: 15px; font-weight: 600; font-family: inherit; overflow-wrap: anywhere; transition: transform .12s ease; }
+.botbtn:active { transform: scale(.97); }
+.botbtn.primary { background: var(--green); border-color: var(--green); color: #ffffff; }
+.botbtn.danger { background: var(--red); border-color: var(--red); color: #ffffff; }
+.botmenu { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; }
+.botmenu .chip { flex: 1 1 auto; padding: 10px 12px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); color: var(--text); font-size: 15px; font-family: inherit; }
+.botmenu .chip.on { background: var(--green); border-color: var(--green); color: #ffffff; }
+.botsay { display: flex; gap: 8px; margin: 10px 0 0; }
+.botsay textarea { flex: 1; min-height: 46px; padding: 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--text); font-size: 16px; font-family: inherit; resize: vertical; }
+.botsay button { flex: none; width: 52px; border: 0; border-radius: 16px; background: var(--accent); color: var(--accent-text); font-size: 20px; }
