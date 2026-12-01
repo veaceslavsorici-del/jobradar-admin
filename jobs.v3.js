@@ -15,7 +15,8 @@ const TEXT = {
 };
 const app = window.Telegram?.WebApp;
 const has = (version) => Boolean(app?.initData) && app.isVersionAtLeast(version); // только внутри Telegram
-const code = String(app?.initDataUnsafe?.user?.language_code ?? navigator.language ?? "ru").slice(0, 2);
+const asked = new URLSearchParams(location.search); // ?lang= и ?tab= — после смены языка в «⚙️ Опции» (страница открывается заново)
+const code = String(asked.get("lang") ?? app?.initDataUnsafe?.user?.language_code ?? navigator.language ?? "ru").slice(0, 2);
 const lang = code === "ro" || code === "mo" ? "ro" : code === "en" ? "en" : "ru";
 const text = TEXT[lang];
 const el = (id) => document.getElementById(id);
@@ -27,6 +28,7 @@ let tab = "list"; // вкладка, к которой возвращает «Н
 let timer = null;
 let me = null; // ответ ?me — один раз на открытие (вкладка «Отклики»)
 let form = null; // ответ ?prof — анкета и радар (вкладка «Я»), после каждой правки — новый
+let opts = null; // бот v1035: «⚙️ Опции» и «❓ Помощь» (?opts) — с формой «Я»
 let creating = false; // v1028 бота: анкеты нет — поля копятся здесь и уходят одним «✅ Готово» (create)
 let map = null;
 // Подпись Telegram — только с первым запросом списка: бот проверяет её и один раз в сутки считает человека (v1010 бота).
@@ -443,10 +445,11 @@ function meNote(message) {
 async function loadForm() {
   if (!app?.initData) return meNote(text.onlyTelegram);
   try {
-    form = await prof();
+    [form, opts] = await Promise.all([prof(), postOpts().catch(() => null)]);
   } catch {
     return meNote(text.fail);
   }
+  if (opts && followLang(opts.lang)) return;
   creating = !form.ready && Boolean(form.labels); // форма без анкеты — новая анкета; без формы (работодатель) — в боте
   if (!form.ready && !creating) return meNote(text.meEmpty);
   drawForm();
@@ -495,16 +498,18 @@ function drawForm() {
   const { labels: L, values: v, options: o } = form;
   el("meEmpty").hidden = true;
   el("meForm").hidden = false;
-  for (const id of ["radarBox", "matchBtn", "radarHead", "radarRows"]) el(id).hidden = creating;
+  for (const id of ["topRows", "radarHead", "radarRows"]) el(id).hidden = creating;
   el("newNote").hidden = !creating;
   el("createBtn").hidden = !creating;
   el("createBtn").onclick = () => { tap(); createProfile(); };
-  el("radarState").textContent = `${L.radar}: ${v.paused ? L.paused : L.on}`;
-  el("radarToggle").textContent = v.paused ? L.resume : L.pause;
-  el("radarToggle").className = v.paused ? "wide primary" : "wide";
-  el("radarToggle").onclick = () => save("paused", !v.paused);
-  el("matchBtn").textContent = text.match.replace("{n}", String(form.match));
-  el("matchBtn").onclick = () => { tap(); openMine(); };
+  drawOptions();
+  // Верх «Я» — как «👤 Я» бота (v1035): «📡 Мой радар» переключателем, «🎯 Подходят мне», «📨 Мои отклики», «🗂 Мой кабинет».
+  el("topRows").replaceChildren(
+    toggleRow(L.radar, !v.paused, () => save("paused", !v.paused), v.paused ? L.paused : L.on),
+    field(text.mine, String(form.match), openMine),
+    field(text.appsTitle, "", () => openTab("apps")),
+    ...(opts?.texts.cabinet ? [field(opts.labels.cabinet, "", () => textPage(opts.labels.cabinet, opts.texts.cabinet, [{ label: opts.labels.favs, click: () => openTab("apps") }]))] : []),
+  );
   const city = v.city ? labelOf(o.cities, v.city) : v.place || L.none;
   // Значок у каждой строки (владелец 01.12: «Добавить иконки к рубрикам») — те же, что в «👤 Я» бота: 👤 Имя, 📍 Город, 🎯 Профессия, 🗓 График,
   // 💰 Мин. зарплата, 📱 Телефон, ✉️ Почта, 👤 Возраст, 👤 Пол, 📝 О себе. Подпись — от бота, значок — здесь.
@@ -541,8 +546,138 @@ function drawForm() {
       ...v.extras.map((extra) => chip(`✖️ ${extra.label}`, false, () => save("extraDel", extra.code))),
       ...(v.extras.length < o.extraMax ? [chip(L.extraAdd, false, () => editProfession("extraAdd", L.extraAdd))] : []),
     ]),
-    chipRow("", [chip(L.abroad, v.abroad, () => save("abroad", !v.abroad))]),
+    toggleRow(L.abroad, v.abroad, () => save("abroad", !v.abroad)),
+    ...(L.parent ? [toggleRow(L.parent, v.parent, () => save("parent", !v.parent))] : []), // v1035: как «🕐 Я родитель» в «🔎 Фильтр» бота
   );
+}
+
+// Строка с переключателем, как в настройках iPhone (у Spru): нажатие — на всю строку.
+function toggleRow(label, on, click, value) {
+  const row = document.createElement("button");
+  row.type = "button";
+  row.className = "row";
+  const right = document.createElement("span");
+  right.className = "right";
+  if (value) right.append(tag(value, "state"));
+  right.append(tag("", on ? "switch on" : "switch"));
+  row.append(tiled(label), right);
+  row.addEventListener("click", () => { tap(); row.querySelector(".switch").classList.toggle("on"); click(); });
+  return row;
+}
+
+// ── «⚙️ Опции» и «❓ Помощь» бота во вкладке «Я» (бот v1035, POST ?opts): подписи и тексты — бота. ──
+async function postOpts(body = {}) {
+  const response = await fetch(`${API}?opts=1`, { method: "POST", body: JSON.stringify({ initData: app.initData, lang, ...body }) });
+  if (!response.ok) throw new Error(String(response.status));
+  return response.json();
+}
+
+// Язык страницы — язык бота (выбран в боте или здесь): другой — страница открывается заново на нём, на вкладке «Я».
+function followLang(botLang) {
+  if (!botLang || botLang === lang) return false;
+  const url = new URL(location.href);
+  url.searchParams.set("lang", botLang);
+  url.searchParams.set("tab", "me");
+  location.replace(url.toString());
+  return true;
+}
+
+function drawOptions() {
+  for (const id of ["optsHead", "optsRows", "helpHead", "helpRows"]) el(id).hidden = !opts;
+  el("invite").hidden = !opts?.links.invite || creating;
+  if (!opts) return;
+  const O = opts;
+  const current = O.langs.find((l) => l.code === O.lang)?.label ?? "";
+  el("optsHead").textContent = O.labels.options;
+  el("optsRows").replaceChildren(
+    field(O.labels.language, current, () => {
+      editPage(O.labels.language);
+      el("editOptions").replaceChildren(...O.langs.map((l) => option(l.label, l.code === O.lang, () => setLang(l.code))));
+    }),
+    field(O.labels.role, "", () => goLink(`${BOT}?start=role`)),
+    field(O.labels.donate, "", () => textPage(O.labels.donate, O.texts.donate, [{ label: O.labels.donatePay, click: () => openOut(O.links.donate), main: true }])),
+    field(O.labels.fb, "", () => openOut(O.links.fb)),
+  );
+  el("helpHead").textContent = O.labels.help;
+  el("helpRows").replaceChildren(
+    field(O.labels.help, "", () => textPage(O.labels.help, O.texts.help, [])),
+    field(O.labels.support, "", () => goLink(`${BOT}?start=support`)),
+    field(O.labels.idea, "", () => goLink(`${BOT}?start=idea`)),
+    field(O.labels.review, "", () => goLink(`${BOT}?start=review`)),
+    field(O.labels.privacy, "", () => textPage(O.labels.privacy, O.texts.privacy, [
+      { label: O.labels.mydata, click: () => optAct({ act: "mydata" }) },
+      { label: O.labels.terms, click: () => textPage(O.labels.terms, O.texts.terms, []) },
+      { label: O.labels.erase, click: () => erase(), danger: true },
+    ])),
+  );
+  if (O.links.invite) {
+    el("inviteTitle").textContent = O.labels.invite;
+    el("inviteText").textContent = O.texts.invite;
+    el("inviteBtn").textContent = O.labels.share;
+    el("inviteBtn").onclick = () => {
+      tap();
+      const link = `https://t.me/share/url?url=${encodeURIComponent(O.links.invite)}&text=${encodeURIComponent(O.texts.share)}`;
+      if (app?.initData) app.openTelegramLink(link);
+      else window.open(link, "_blank", "noopener");
+    };
+  }
+}
+
+const openOut = (link) => { if (has("6.1")) app.openLink(link); else window.open(link, "_blank", "noopener"); };
+
+// Своя страница с текстом бота (кабинет, помощь, политика, условия) и кнопками под ним.
+function textPage(title, body, buttons) {
+  editPage(title);
+  const note = document.createElement("p");
+  note.className = "note doc";
+  note.textContent = body;
+  el("editOptions").replaceChildren(note, ...buttons.map((b) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = b.danger ? "wide danger" : b.main ? "wide primary" : "wide";
+    button.textContent = b.label;
+    button.addEventListener("click", () => { tap(); b.click(); });
+    return button;
+  }));
+}
+
+async function setLang(code, recheck) {
+  let answer;
+  try {
+    answer = await postOpts({ act: "lang", value: code, ...(recheck ? { recheck: true } : {}) });
+  } catch {
+    return sheet(text.fail);
+  }
+  if (answer.group) return groupSheet(answer, () => setLang(code, true));
+  followLang(answer.lang);
+}
+
+async function optAct(body) {
+  try {
+    const answer = await postOpts(body);
+    sheet(answer.done);
+  } catch {
+    sheet(text.fail);
+  }
+}
+
+// «🗑 Удалить мои данные»: вопрос бота, «да» — красной кнопкой; после — приложение закрывается (данных больше нет, в чате — «Почему уходите?»).
+async function erase() {
+  let answer;
+  try {
+    answer = await postOpts({ act: "erase" });
+  } catch {
+    return sheet(text.fail);
+  }
+  sheet(answer.confirm, { label: answer.yes, danger: true, click: async () => {
+    try {
+      const done = await postOpts({ act: "erase", yes: true });
+      sheet(done.done);
+      setTimeout(() => app.close(), 1500);
+    } catch {
+      sheet(text.fail);
+    }
+  } }, { label: answer.no, click: closeSheet });
 }
 
 // Запись одного поля. Ответ — новая форма; ошибка — текст бота на странице правки (или окном); не в группе — лист «Вступить».
@@ -959,3 +1094,4 @@ if (has("8.0")) {
 
 show("list");
 recall(reload);
+if (asked.get("tab") === "me") openTab("me"); // после смены языка — назад во вкладку «Я»
