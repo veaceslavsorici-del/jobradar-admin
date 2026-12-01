@@ -1508,8 +1508,10 @@ if (has("8.0")) {
 if (has("7.0")) {
   app.SettingsButton.show();
   app.SettingsButton.onClick(async () => {
-    openTab("me");
-    await loadForm();
+    tab = "me";
+    opened.length = 0;
+    show("me");
+    await loadForm(); // один запрос анкеты (openTab загрузил бы её ещё раз)
     if (!el("optsHead").hidden) el("optsHead").scrollIntoView({ behavior: "smooth", block: "start" });
   });
 }
