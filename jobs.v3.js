@@ -22,10 +22,14 @@ const text = TEXT[lang];
 const el = (id) => document.getElementById(id);
 // v1029 бота: у человека с анкетой первым открывается «🎯 Подходят мне» (как «🔎 Вакансии» в боте, решение 04.11, B57); анкеты нет или
 // подходящих 0 — общий список (auto: только при первом открытии, дальше — выбор человека).
-const state = { city: "", min: false, part: false, noexp: false, q: "", page: 0, near: null, mine: Boolean(window.Telegram?.WebApp?.initData), auto: true, sphere: "" };
+// v1036 бота: фильтры — как «🔎 Фильтр» бота (f: salary20, noexp, official, training, weekend), сортировка «💰 Зарплата» (sort: hi / lo),
+// место — как «📍 Город» бота (city: город, «remote», «abroad» со страной country, район Кишинёва «s_<код>»), профессия в сфере (prof).
+const state = { city: "", country: "", f: [], sort: "", q: "", page: 0, near: null, mine: Boolean(window.Telegram?.WebApp?.initData), auto: true, sphere: "", prof: "" };
+let feed = { filters: [], sorts: [], labels: {} }; // подписи и числа последнего ответа ?jobs — для кнопок фильтров
 const opened = []; // открытые вакансии по порядку: «Назад» из похожей — к прежней
 let tab = "list"; // вкладка, к которой возвращает «Назад» со страницы вакансии
 let timer = null;
+let listIds = []; // вакансии списка по порядку — для «➡️ Следующая» (v1037 бота)
 let me = null; // ответ ?me — один раз на открытие (вкладка «Отклики»)
 let form = null; // ответ ?prof — анкета и радар (вкладка «Я»), после каждой правки — новый
 let opts = null; // бот v1035: «⚙️ Опции» и «❓ Помощь» (?opts) — с формой «Я»
@@ -123,18 +127,57 @@ function drawChips() {
   el("chips").replaceChildren(
     ...(app?.initData ? [chip(text.mine, state.mine, toggleMine)] : []), // v1024: подбор по анкете — только в Telegram (подпись)
     chip(text.near, state.near !== null, toggleNear),
-    chip(text.min, state.min, () => toggle("min")),
-    chip(text.part, state.part, () => toggle("part")),
-    chip(text.noexp, state.noexp, () => toggle("noexp")),
+    ...feed.filters.map((x) => chip(`${x.label} (${x.count})`, state.f.includes(x.code), () => toggleFilter(x.code))),
+    ...feed.sorts.map((x) => chip(x.label, state.sort === x.code, () => pickSort(x.code))),
   );
 }
 
-function drawCities(cities) {
+// Места — как «📍 Город» бота: «Все города», «🏠 Удалённо (N)», «🌍 Работа за границей (N)», города; Кишинёв — районы, заграница — страны.
+function drawCities(data) {
+  const L = data.labels ?? {};
+  const inChisinau = state.city === "chisinau" || state.city.startsWith("s_");
   el("cities").replaceChildren(
-    chip(text.all, state.city === "", () => pickCity("")),
-    ...cities.map((c) => chip(`${c.label} (${c.count})`, state.city === c.code, () => pickCity(c.code))),
+    chip(L.all ?? text.all, state.city === "", () => pickCity("")),
+    ...(data.remote ? [chip(`${L.remote} (${data.remote})`, state.city === "remote", () => pickCity("remote"))] : []),
+    ...(data.abroad ? [chip(`${L.abroad} (${data.abroad})`, state.city === "abroad", () => pickCity("abroad"))] : []),
+    ...(data.cities ?? []).map((c) => chip(`${c.label} (${c.count})`, state.city === c.code || (c.code === "chisinau" && inChisinau), () => pickCity(c.code))),
   );
-  el("cities").hidden = cities.length === 0 || state.near !== null || state.mine;
+  el("cities").hidden = state.near !== null || state.mine;
+  const places = state.city === "abroad"
+    ? (data.countries ?? []).map((c) => chip(`${c.label} (${c.count})`, state.country === c.code, () => pickCountry(c.code)))
+    : inChisinau && (data.sectors ?? []).length > 0
+    ? [chip(L.wholeChisinau, state.city === "chisinau", () => pickCity("chisinau")), ...data.sectors.map((s) => chip(`📍 ${s.label} (${s.count})`, state.city === `s_${s.code}`, () => pickCity(`s_${s.code}`)))]
+    : [];
+  el("places").replaceChildren(...places);
+  el("places").hidden = places.length === 0 || state.near !== null || state.mine;
+}
+
+function toggleFilter(code) {
+  state.f = state.f.includes(code) ? state.f.filter((x) => x !== code) : [...state.f, code];
+  state.mine = false;
+  reload();
+}
+
+function pickSort(code) {
+  state.sort = state.sort === code ? "" : code;
+  state.mine = false;
+  reload();
+}
+
+function pickCountry(code) {
+  state.country = state.country === code ? "" : code;
+  reload();
+}
+
+// Профессии сферы — как «🔎 Выбрать профессию» бота (если в сфере их 2 и больше).
+function drawProfs(profs) {
+  el("profs").replaceChildren(...profs.map((p) => chip(`${p.label} (${p.count})`, state.prof === p.code, () => pickProf(p.code))));
+  el("profs").hidden = profs.length < 2 || state.mine;
+}
+
+function pickProf(code) {
+  state.prof = state.prof === code ? "" : code;
+  reload();
 }
 
 // v1031 бота: сферы кнопками с числом (как «🔎 Вакансии» в боте); выбор сужает список и числа городов.
@@ -148,6 +191,7 @@ function drawSpheres(spheres) {
 
 function pickSphere(sphere) {
   state.sphere = sphere;
+  state.prof = "";
   state.mine = false;
   reload();
 }
@@ -178,12 +222,13 @@ async function fetchList() {
   }
   const params = new URLSearchParams({ jobs: "1", lang, page: String(state.page) });
   if (state.city && !state.near) params.set("city", state.city);
+  if (state.city === "abroad" && state.country) params.set("country", state.country);
   if (state.near) params.set("near", `${state.near.lat},${state.near.lng}`);
-  if (state.min) params.set("min", "12000");
-  if (state.part) params.set("type", "part_time");
-  if (state.noexp) params.set("noexp", "1");
+  if (state.f.length > 0) params.set("f", state.f.join(","));
+  if (state.sort) params.set("sort", state.sort);
   if (state.q) params.set("q", state.q);
   if (state.sphere) params.set("sphere", state.sphere);
+  if (state.prof) params.set("prof", state.prof);
   if (signed) params.set("tg", signed);
   signed = "";
   return fetch(`${API}?${params}`);
@@ -204,12 +249,18 @@ async function load(append) {
     }
     if (!append) el("list").replaceChildren();
     el("list").append(...data.items.map(card));
+    listIds = append ? [...listIds, ...data.items.map((i) => i.id)] : data.items.map((i) => i.id);
     if (!append) countUp(el("count"), data.total, state.mine ? text.mineCount : text.count);
     splashOff();
     el("empty").textContent = text.empty;
     el("empty").hidden = data.total > 0;
     el("more").hidden = !data.more;
-    if (!append) drawCities(data.cities ?? []);
+    if (!append && !state.mine) {
+      feed = { filters: data.filters ?? [], sorts: data.sorts ?? [], labels: data.labels ?? {} };
+      drawChips();
+      drawCities(data);
+      drawProfs(data.professions ?? []);
+    }
     if (!append) drawSpheres(data.spheres ?? []);
   } catch {
     el("list").replaceChildren();
@@ -236,7 +287,7 @@ function reload() {
 
 // Telegram 6.9+ (CloudStorage — хранилище Telegram самого человека, не наша база): город, сфера и фильтры «Вакансий» помнятся между
 // открытиями — как «📍 Город» в «🔎 Вакансии» бота. Место «Рядом со мной» и поиск словами не храним.
-const KEPT = ["city", "sphere", "min", "part", "noexp"];
+const KEPT = ["city", "sphere", "f", "sort"];
 const keeps = () => Boolean(app?.initData) && has("6.9");
 
 function remember() {
@@ -247,15 +298,9 @@ function recall(done) {
   if (!keeps()) return done();
   app.CloudStorage.getItem("filters", (error, value) => {
     const saved = !error && value ? JSON.parse(value) : {};
-    for (const name of KEPT) if (typeof saved[name] === typeof state[name]) state[name] = saved[name];
+    for (const name of KEPT) if (Array.isArray(state[name]) ? Array.isArray(saved[name]) : typeof saved[name] === typeof state[name]) state[name] = saved[name];
     done();
   });
-}
-
-function toggle(name) {
-  state[name] = !state[name];
-  state.mine = false;
-  reload();
 }
 
 function toggleMine() {
@@ -265,6 +310,7 @@ function toggleMine() {
 
 function pickCity(city) {
   state.city = city;
+  state.country = "";
   state.mine = false;
   reload();
 }
@@ -736,8 +782,11 @@ function fault(message) {
 }
 
 // Страница правки: заголовок, поле ввода (text/email/number/area) с «✅ Сохранить» и/или варианты кнопками.
-function editPage(title) {
+let editFrom = "me"; // куда ведёт «Назад» со страницы правки: «Я» или вакансия (v1037: её кнопки бота)
+function editPage(title, from = "me") {
+  editFrom = from;
   el("editTitle").textContent = title;
+  el("editTitle").classList.toggle("long", title.length > 40); // вопрос бота длинный — заголовок мельче
   el("editError").hidden = true;
   for (const id of ["editInput", "editArea", "editSave"]) el(id).hidden = true;
   el("editOptions").replaceChildren();
@@ -746,6 +795,7 @@ function editPage(title) {
 
 function editText(name, title, value, kind = "text") {
   editPage(title);
+  el("editArea").maxLength = 100;
   const input = kind === "area" ? el("editArea") : el("editInput");
   if (kind !== "area") input.type = kind;
   input.value = value ?? "";
@@ -820,9 +870,9 @@ function askPhone() {
 }
 
 // ── Лист снизу: текст бота и до двух кнопок (подписи — от бота). Один на всё: барьер группы, отклик. ──
-function sheet(message, main, alt) {
+function sheet(message, main, alt, more) {
   el("sheetText").textContent = message;
-  for (const [id, button] of [["sheetMain", main], ["sheetAlt", alt]]) {
+  for (const [id, button] of [["sheetMain", main], ["sheetAlt", alt], ["sheetMore", more]]) {
     el(id).hidden = !button;
     if (button) {
       if (id === "sheetMain") el(id).className = button.danger ? "wide danger" : "wide primary";
@@ -867,8 +917,10 @@ async function applyJob(job, extra = {}, tries = 0) {
   if (answer.ask === "mail") {
     return sheet(answer.text, { label: answer.button, click: () => applyJob(job, { mail: true }) }, answer.phone ? copyButton(answer) : null);
   }
-  if (answer.call) return sheet(answer.text, copyButton(answer), answer.viber ? { label: answer.viberLabel, click: () => app.openLink(answer.viber) } : null);
-  if (answer.open) return sheet(answer.text, { label: answer.button, click: () => app.openLink(answer.open) });
+  // v1037 бота: «📞 Я позвонил» / «📝 Я отправил анкету» — как в боте (отметка отклика на сайте).
+  const sent = answer.sent ? { label: answer.sent.label, click: () => vact(job, { act: "sent", value: answer.sent.kind }) } : null;
+  if (answer.call) return sheet(answer.text, copyButton(answer), answer.viber ? { label: answer.viberLabel, click: () => app.openLink(answer.viber) } : null, sent);
+  if (answer.open) return sheet(answer.text, { label: answer.button, click: () => app.openLink(answer.open) }, sent);
   if (answer.done) {
     sheet(answer.done);
     if (has("6.1")) app.HapticFeedback.notificationOccurred("success");
@@ -1019,6 +1071,74 @@ function drawJob(job) {
   loadFav(job);
 }
 
+// ── Кнопки вакансии бота (бот v1037, POST ?vact): «👎 Не подходит», «⚠️ Пожаловаться», «❓ Вопрос работодателю», «🛣 Как добраться»,
+// «➡️ Следующая». Ответ бота — варианты (своя страница), вопрос (поле текста) или итог (лист снизу). ──
+function drawJobActs(job) {
+  const L = job.labels ?? {};
+  const signed = Boolean(app?.initData);
+  const next = tab === "list" && opened.length === 1 ? listIds[listIds.indexOf(job.id) + 1] : undefined;
+  el("jobActs").replaceChildren(
+    ...(job.route ? [field(L.route, "", () => openOut(job.route))] : []),
+    ...(signed && L.question ? [field(L.question, "", () => vact(job, { act: "question" }))] : []),
+    ...(signed && L.dislike ? [field(L.dislike, "", () => vact(job, { act: "dislike" }))] : []),
+    ...(signed && L.report ? [field(L.report, "", () => vact(job, { act: "report" }))] : []),
+    ...(next && L.next ? [field(L.next, "", () => { opened.length = 0; openJob(next); })] : []),
+  );
+  el("jobActs").hidden = el("jobActs").children.length === 0;
+}
+
+async function postVact(body) {
+  const response = await fetch(`${API}?vact=1`, { method: "POST", body: JSON.stringify({ initData: app.initData, lang, ...body }) });
+  if (!response.ok) throw new Error(String(response.status));
+  return response.json();
+}
+
+async function vact(job, body) {
+  let answer;
+  try {
+    answer = await postVact({ id: job.id, ...body });
+  } catch {
+    return sheet(text.fail);
+  }
+  if (answer.group) return groupSheet(answer, () => vact(job, { ...body, recheck: true }));
+  if (answer.need === "profile") return sheet(answer.text, { label: answer.button, click: () => { closeSheet(); openTab("me"); } });
+  if (answer.error) return fault(answer.error);
+  if (answer.choices) {
+    editPage(answer.text, "job");
+    const button = answer.undo ? document.createElement("button") : null;
+    if (button) {
+      button.type = "button";
+      button.className = "wide";
+      button.textContent = answer.undo;
+      button.addEventListener("click", () => { tap(); vact(job, { act: "undo" }); });
+    }
+    el("editOptions").replaceChildren(...answer.choices.map((c) => option(c.label, false, () => vact(job, { act: answer.next ?? "reason", value: c.code }))), ...(button ? [button] : []));
+    return;
+  }
+  if (answer.ask) {
+    editPage(answer.ask, "job");
+    el("editArea").maxLength = answer.max;
+    el("editArea").value = "";
+    el("editArea").hidden = false;
+    el("editSave").hidden = false;
+    el("editSave").onclick = () => { tap(); vact(job, { act: "question", text: el("editArea").value }); };
+    el("editArea").focus();
+    return;
+  }
+  show("job");
+  closeSheet();
+  if (has("6.1")) app.HapticFeedback.notificationOccurred("success");
+  sheet(answer.done, answer.profession ? { label: `✏️ ${form?.labels?.profession ?? ""}`.trim(), click: editMyProfession } : null);
+}
+
+// «✏️ Профессия» после «💼 Не та работа» (v754 бота) — правка профессии во вкладке «Я».
+async function editMyProfession() {
+  closeSheet();
+  tab = "me";
+  await loadForm();
+  if (form?.labels) editProfession("profession", form.labels.profession);
+}
+
 async function openJob(id) {
   opened.push(id);
   show("job");
@@ -1028,7 +1148,9 @@ async function openJob(id) {
     const response = await fetch(`${API}?job=${encodeURIComponent(id)}&lang=${lang}`);
     if (response.status === 404) throw new Error(text.gone);
     if (!response.ok) throw new Error(text.fail);
-    drawJob(await response.json());
+    const job = await response.json();
+    drawJob(job);
+    drawJobActs(job);
     el("jobBody").hidden = false;
   } catch (error) {
     el("jobError").textContent = error.message === text.gone ? text.gone : text.fail;
@@ -1038,7 +1160,7 @@ async function openJob(id) {
 
 function back() {
   tap();
-  if (!el("editView").hidden) return show("me");
+  if (!el("editView").hidden) return show(editFrom);
   opened.pop();
   if (opened.length > 0) openJob(opened.pop());
   else show(tab);
