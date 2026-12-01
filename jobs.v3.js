@@ -227,8 +227,27 @@ function splashOff() {
 
 function reload() {
   state.page = 0;
+  remember();
   drawChips();
   load(false);
+}
+
+// Telegram 6.9+ (CloudStorage — хранилище Telegram самого человека, не наша база): город, сфера и фильтры «Вакансий» помнятся между
+// открытиями — как «📍 Город» в «🔎 Вакансии» бота. Место «Рядом со мной» и поиск словами не храним.
+const KEPT = ["city", "sphere", "min", "part", "noexp"];
+const keeps = () => Boolean(app?.initData) && has("6.9");
+
+function remember() {
+  if (keeps()) app.CloudStorage.setItem("filters", JSON.stringify(Object.fromEntries(KEPT.map((name) => [name, state[name]]))));
+}
+
+function recall(done) {
+  if (!keeps()) return done();
+  app.CloudStorage.getItem("filters", (error, value) => {
+    const saved = !error && value ? JSON.parse(value) : {};
+    for (const name of KEPT) if (typeof saved[name] === typeof state[name]) state[name] = saved[name];
+    done();
+  });
 }
 
 function toggle(name) {
@@ -761,9 +780,10 @@ function drawApps(apps) {
   }));
 }
 
-// 🗑 на карточке (владелец 01.12, снимок «📨 Мои отклики»: «Добавить кнопку удаление»): span внутри кнопки-карточки — нажатие не открывает вакансию.
+// ✖️ на карточке (владелец 01.12, снимок «📨 Мои отклики»: «Добавить кнопку удаление» → «Удалить не корзина а крестик»): span внутри
+// кнопки-карточки — нажатие не открывает вакансию.
 function trash(click) {
-  const del = tag("🗑", "del");
+  const del = tag("✖️", "del");
   del.setAttribute("role", "button");
   del.addEventListener("click", (event) => { event.stopPropagation(); tap(); click(); });
   return del;
@@ -912,5 +932,15 @@ if (has("8.0")) {
   });
 }
 
+// Telegram 8.0+: вернулись в приложение из чата (прислали резюме, дали номер, ответили боту) — свежие «Отклики» и анкета на открытой
+// вкладке. Новую анкету, которую человек ещё заполняет здесь, не трогаем.
+if (has("8.0")) {
+  app.onEvent("activated", () => {
+    me = null;
+    if (!el("appsView").hidden) loadMe();
+    if (!el("meView").hidden && !creating) loadForm();
+  });
+}
+
 show("list");
-reload();
+recall(reload);
