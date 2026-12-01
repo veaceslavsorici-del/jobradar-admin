@@ -493,6 +493,9 @@ function drawForm() {
     field(L.age, v.age ?? L.none, () => editText("age", L.age, v.age ?? "", "number")),
     field(L.gender, v.gender ? L[`gender_${v.gender}`] : L.none, () => editChoice("gender", L.gender, [{ code: "m", label: L.gender_m }, { code: "f", label: L.gender_f }], v.gender)),
     field(L.about, v.about || L.none, () => editText("about", L.about, v.about, "area")),
+    // v1033 бота: как в «✏️ Изменить» бота — место дома (для «🏠 N км» и «🛣 Как добраться») и резюме (файл — в чате бота).
+    ...(L.home ? [field(L.home, v.home ? "✅" : L.none, askHome)] : []),
+    ...(L.cv ? [field(L.cv, v.cv ? "✅" : L.none, () => goLink(`${BOT}?start=cv`))] : []),
   );
   el("radarRows").replaceChildren(
     chipRow(text.type, o.seekTypes.map((type) => chip(type.label, v.seekType === type.code, () => save("seekType", type.code)))),
@@ -614,6 +617,25 @@ function editProfession(name, title) {
     animate(el("editOptions"), "enter");
     window.scrollTo(0, 0);
   })));
+}
+
+// «📍 Где я живу»: место — с разрешения Telegram (8.0+) или браузера; бот хранит его с точностью ~100 м.
+function askHome() {
+  const got = async (point) => {
+    if (!point) return sheet(text.nearNo);
+    await save("home", { lat: point.latitude, lng: point.longitude });
+    if (form?.values?.home) sheet(form.labels.homeSaved);
+  };
+  if (has("8.0")) {
+    app.LocationManager.init(() => {
+      if (!app.LocationManager.isLocationAvailable) return got(null);
+      app.LocationManager.getLocation((data) => got(data));
+    });
+  } else if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition((position) => got(position.coords), () => got(null), { timeout: 10000 });
+  } else {
+    got(null);
+  }
 }
 
 // Телефон — только кнопкой Telegram (номер подтверждён): окно «Поделиться номером» шлёт контакт боту, бот его записывает.
