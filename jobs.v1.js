@@ -15,6 +15,9 @@ const text = TEXT[lang];
 const el = (id) => document.getElementById(id);
 const state = { city: "", min: false, part: false, noexp: false, q: "", page: 0 };
 let timer = null;
+// Подпись Telegram — только с первым запросом: бот проверяет её и один раз в сутки считает человека в строке сводки «📱 Приложение «Поиск»»
+// (v1010 бота). Вне Telegram подписи нет — открытие не считается.
+let signed = app?.initData ?? "";
 
 document.documentElement.lang = lang;
 el("title").textContent = text.title;
@@ -49,7 +52,7 @@ function drawCities(cities) {
 }
 
 function open(id) {
-  const link = `${BOT}?start=v${id}`;
+  const link = `${BOT}?start=v${id}_m`; // _m — нажали в приложении (v1010 бота)
   if (app?.openTelegramLink) app.openTelegramLink(link);
   else location.href = link;
 }
@@ -78,6 +81,8 @@ async function load(append) {
   if (state.part) params.set("type", "part_time");
   if (state.noexp) params.set("noexp", "1");
   if (state.q) params.set("q", state.q);
+  if (signed) params.set("tg", signed);
+  signed = "";
   el("more").disabled = true;
   try {
     const response = await fetch(`${API}&${params}`);
