@@ -790,7 +790,7 @@ function followLang(botLang) {
 
 function drawOptions() {
   for (const id of ["optsHead", "optsRows", "helpHead", "helpRows"]) el(id).hidden = !opts;
-  el("invite").hidden = !opts?.links.invite || creating;
+  el("invite").hidden = !opts?.invite || creating;
   if (!opts) return;
   const O = opts;
   const current = O.langs.find((l) => l.code === O.lang)?.label ?? "";
@@ -818,17 +818,41 @@ function drawOptions() {
       { label: O.labels.erase, click: () => erase(), danger: true },
     ])),
   );
-  if (O.links.invite) {
+  if (O.invite) {
     el("inviteTitle").textContent = O.labels.invite;
-    el("inviteText").textContent = O.texts.invite;
+    el("inviteText").textContent = O.invite.count ?? "";
+    el("inviteText").hidden = !O.invite.count;
     el("inviteBtn").textContent = O.labels.share;
-    el("inviteBtn").onclick = () => {
-      tap();
-      const link = `https://t.me/share/url?url=${encodeURIComponent(O.links.invite)}&text=${encodeURIComponent(O.texts.share)}`;
-      if (app?.initData) app.openTelegramLink(link);
-      else window.open(link, "_blank", "noopener");
-    };
+    el("inviteBtn").onclick = () => { tap(); invitePage(); };
   }
+}
+
+// «📤 Поделиться» (бот v1045; владелец 01.12: «Реф ссылка не правильно работает»): экран бота «🤝 Ваша ссылка для друга» с теми же кнопками.
+// «Telegram» — готовая карточка-приглашение в выбранный чат (бот готовит её по подписи; Telegram 8.0+), а не ссылка t.me/share/url: та ставила
+// адрес первой строкой, текст — после него. WhatsApp и Facebook — их окно, «Скопировать» — текст со ссылкой (Viber, SMS).
+function invitePage() {
+  const I = opts.invite;
+  textPage(opts.labels.invite, I.screen, [
+    ...(has("8.0") ? [{ label: "Telegram", click: () => shareInvite(), main: true }] : []),
+    { label: "WhatsApp", click: () => openOut(I.whatsapp) },
+    { label: "Facebook", click: () => openOut(I.facebook) },
+    { label: I.copyLabel, click: () => copyInvite(I.copy) },
+  ]);
+}
+
+async function shareInvite(recheck) {
+  let answer;
+  try {
+    answer = await postOpts({ act: "invite", ...(recheck ? { recheck: true } : {}) });
+  } catch {
+    return sheet(text.fail);
+  }
+  if (answer.group) return groupSheet(answer, () => shareInvite(true));
+  app.shareMessage(answer.id);
+}
+
+function copyInvite(value) {
+  navigator.clipboard?.writeText(value).then(() => { if (has("6.1")) app.HapticFeedback.notificationOccurred("success"); }).catch(() => {});
 }
 
 const openOut = (link) => { if (has("6.1")) app.openLink(link); else window.open(link, "_blank", "noopener"); };
