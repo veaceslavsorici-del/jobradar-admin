@@ -37,9 +37,28 @@
 </div>
 <div id="meView" hidden>
   <h2 id="meTitle" class="pagehead"></h2>
-  <div id="meText" class="box"></div>
-  <button type="button" id="radar" class="wide primary"></button>
-  <button type="button" id="edit" class="wide"></button>
+  <p id="meEmpty" class="note" hidden></p>
+  <div id="meForm" hidden>
+    <div class="box radarbox"><b id="radarState"></b><button type="button" id="radarToggle" class="wide"></button></div>
+    <button type="button" id="matchBtn" class="wide primary"></button>
+    <h3 id="profileHead" class="sub"></h3>
+    <div id="profileRows" class="rows form"></div>
+    <h3 id="radarHead" class="sub"></h3>
+    <div id="radarRows" class="rows form"></div>
+  </div>
+</div>
+<div id="editView" hidden>
+  <h2 id="editTitle" class="pagehead"></h2>
+  <p id="editError" class="err" hidden></p>
+  <input type="text" id="editInput" maxlength="100" autocomplete="off" hidden>
+  <textarea id="editArea" maxlength="100" rows="3" hidden></textarea>
+  <button type="button" id="editSave" class="wide primary" hidden></button>
+  <div id="editOptions"></div>
+</div>
+<div id="gate" class="sheet" hidden>
+  <p id="gateText"></p>
+  <button type="button" id="gateJoin" class="wide primary"></button>
+  <button type="button" id="gateDone" class="wide"></button>
 </div>
 <div id="jobView" hidden>
   <button type="button" id="back" class="link left" hidden></button>
