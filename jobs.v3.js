@@ -764,6 +764,22 @@ function botCard(screen, press = botPress) {
     else body.textContent = screen.text;
     card.append(body);
   }
+  // Файл экрана (бот v1049: резюме кандидата, «📦 Мои данные») — скачать окном Telegram (8.0+), иначе открыть ссылку.
+  if (screen.file) {
+    const line = document.createElement("div");
+    line.className = "botrow";
+    const node = document.createElement("button");
+    node.type = "button";
+    node.className = "botbtn primary";
+    node.textContent = `📎 ${screen.file.name}`;
+    node.addEventListener("click", () => {
+      tap();
+      if (has("8.0")) app.downloadFile({ url: screen.file.url, file_name: screen.file.name });
+      else openOut(screen.file.url);
+    });
+    line.append(node);
+    card.append(line);
+  }
   for (const row of screen.buttons) {
     const line = document.createElement("div");
     line.className = "botrow";
