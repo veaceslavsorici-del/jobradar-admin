@@ -761,7 +761,9 @@ async function botAct(body, tapped = null) {
 }
 
 function drawBot() {
-  el("botScreens").replaceChildren(...botScreens.map(botCard));
+  // Не .map(botCard): map передаёт вторым параметром номер экрана, и он подменял обработчик нажатия (botCard(screen, press)) — кнопки
+  // админки и кабинета работодателя молчали (владелец 02.12: «Админка не работает»).
+  el("botScreens").replaceChildren(...botScreens.map((screen) => botCard(screen)));
   el("botMenu").replaceChildren(...botMenu.flat().map((b) => {
     const chip = document.createElement("button");
     chip.type = "button";
