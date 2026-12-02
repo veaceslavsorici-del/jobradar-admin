@@ -1,5 +1,5 @@
 * { box-sizing: border-box; }
-:root { --bg: var(--tg-theme-bg-color, #f6f7f9); --card: var(--tg-theme-secondary-bg-color, #ffffff); --text: var(--tg-theme-text-color, #111111); --muted: var(--tg-theme-hint-color, #6b7280); --accent: var(--tg-theme-button-color, #1a7f37); --accent-text: var(--tg-theme-button-text-color, #ffffff); --link: var(--tg-theme-link-color, #2481cc); --line: rgba(127, 127, 127, .25); --green: #1f9d55; --red: var(--tg-theme-destructive-text-color, #e53935); --top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)); --bottom: calc(var(--tg-safe-area-inset-bottom, 0px) + var(--tg-content-safe-area-inset-bottom, 0px)); }
+:root { color-scheme: dark; --bg: #1b1c23; --card: #23242c; --deep: #121318; --text: #f3eee3; --muted: #a8a6b0; --accent: #4f67ff; --accent-text: #ffffff; --link: #9aa8ff; --line: #3a3b45; --edge: #f3eee3; --green: #4f67ff; --red: #ff4d6d; --pink: #ff3f8e; --lime: #c8f53a; --cyan: #2ee8d3; --violet: #b493ff; --yellow: #ffdd3c; --top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)); --bottom: calc(var(--tg-safe-area-inset-bottom, 0px) + var(--tg-content-safe-area-inset-bottom, 0px)); }
 body { margin: 0; padding: var(--top) 12px calc(104px + var(--bottom)); font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: 16px; line-height: 1.4; color: var(--text); background: var(--bg); }
 header { position: sticky; top: 0; padding: 12px 0 8px; background: var(--bg); z-index: 1; }
 h1 { margin: 4px 0 0; font-size: 21px; }
@@ -195,3 +195,110 @@ textarea { width: 100%; padding: 11px 12px; border: 1px solid var(--line); borde
 .hint { position: absolute; top: calc(var(--top) + 10px); right: 12px; z-index: 5; width: 38px; height: 38px; padding: 0; border: 1px solid var(--line); border-radius: 19px; background: var(--card); color: var(--text); font-size: 18px; box-shadow: 0 4px 12px rgba(0, 0, 0, .08); }
 /* Заголовки — место справа под «❓» (кружок уезжает вместе со страницей). */
 header h1, .pagehead { padding-right: 46px; }
+
+/* ── Вид «как geek.md» (владелец 02.12: «хочу такой дизайн», «Да, всегда тёмное»; макет docs/design/geek_style/ в репозитории бота).
+   Всегда тёмный фон, толстые кремовые рамки, сплошная цветная «тень» снизу справа (цвета по очереди), заголовки — узкий жирный шрифт
+   с полосой-маркером, подписи — прописные «машинным» шрифтом, главная кнопка — синяя, метки — жёлтые. Шрифты Fira — свои файлы (fonts/, OFL). ── */
+@font-face { font-family: "Fira Sans Condensed"; font-weight: 700; font-display: swap; src: url(fonts/fira-sans-condensed-cyrillic-700-normal.woff2) format("woff2"); unicode-range: U+0400-04FF; }
+@font-face { font-family: "Fira Sans Condensed"; font-weight: 700; font-display: swap; src: url(fonts/fira-sans-condensed-latin-ext-700-normal.woff2) format("woff2"); unicode-range: U+0100-024F, U+0259, U+1E00-1EFF; }
+@font-face { font-family: "Fira Sans Condensed"; font-weight: 700; font-display: swap; src: url(fonts/fira-sans-condensed-latin-700-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+@font-face { font-family: "Fira Sans Condensed"; font-weight: 800; font-display: swap; src: url(fonts/fira-sans-condensed-cyrillic-800-normal.woff2) format("woff2"); unicode-range: U+0400-04FF; }
+@font-face { font-family: "Fira Sans Condensed"; font-weight: 800; font-display: swap; src: url(fonts/fira-sans-condensed-latin-ext-800-normal.woff2) format("woff2"); unicode-range: U+0100-024F, U+0259, U+1E00-1EFF; }
+@font-face { font-family: "Fira Sans Condensed"; font-weight: 800; font-display: swap; src: url(fonts/fira-sans-condensed-latin-800-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+@font-face { font-family: "Fira Sans"; font-weight: 400; font-display: swap; src: url(fonts/fira-sans-cyrillic-400-normal.woff2) format("woff2"); unicode-range: U+0400-04FF; }
+@font-face { font-family: "Fira Sans"; font-weight: 400; font-display: swap; src: url(fonts/fira-sans-latin-ext-400-normal.woff2) format("woff2"); unicode-range: U+0100-024F, U+0259, U+1E00-1EFF; }
+@font-face { font-family: "Fira Sans"; font-weight: 400; font-display: swap; src: url(fonts/fira-sans-latin-400-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+@font-face { font-family: "Fira Sans"; font-weight: 700; font-display: swap; src: url(fonts/fira-sans-cyrillic-700-normal.woff2) format("woff2"); unicode-range: U+0400-04FF; }
+@font-face { font-family: "Fira Sans"; font-weight: 700; font-display: swap; src: url(fonts/fira-sans-latin-ext-700-normal.woff2) format("woff2"); unicode-range: U+0100-024F, U+0259, U+1E00-1EFF; }
+@font-face { font-family: "Fira Sans"; font-weight: 700; font-display: swap; src: url(fonts/fira-sans-latin-700-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+@font-face { font-family: "Fira Mono"; font-weight: 500; font-display: swap; src: url(fonts/fira-mono-cyrillic-500-normal.woff2) format("woff2"); unicode-range: U+0400-04FF; }
+@font-face { font-family: "Fira Mono"; font-weight: 500; font-display: swap; src: url(fonts/fira-mono-latin-ext-500-normal.woff2) format("woff2"); unicode-range: U+0100-024F, U+0259, U+1E00-1EFF; }
+@font-face { font-family: "Fira Mono"; font-weight: 500; font-display: swap; src: url(fonts/fira-mono-latin-500-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+
+body, input, textarea, button { font-family: "Fira Sans", -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+h1, h2, h3, .pagehead, .hero h2, .card b, .row:first-child, .botbtn, .chips button, #tabs button, .bar button, button.wide, #more, .banner b, .intro h2, .intro .go, #splash b {
+  font-family: "Fira Sans Condensed", "Fira Sans", Arial, sans-serif; font-weight: 800; letter-spacing: -0.2px;
+}
+/* Заголовки — с цветной полосой-маркером под текстом. */
+h1, .pagehead, h3.sub, .hero h2, #similarHead { display: inline-block; padding-bottom: 5px; background-repeat: no-repeat; background-position: 6px 100%; background-size: calc(100% - 6px) 5px; }
+h1 { font-size: 26px; font-style: italic; background-image: linear-gradient(var(--pink), var(--pink)); }
+.pagehead { font-size: 30px; background-image: linear-gradient(var(--lime), var(--lime)); }
+h3.sub, #similarHead { font-size: 22px; background-image: linear-gradient(var(--violet), var(--violet)); }
+.hero h2 { font-size: 28px; background-image: linear-gradient(var(--lime), var(--lime)); }
+/* Подписи над разделами — прописные «машинным» шрифтом. */
+header .muted, .pagehead + .muted, .card .meta, .step, .badge, .maphead { font-family: "Fira Mono", monospace; letter-spacing: 1px; }
+header .muted, .pagehead + .muted { text-transform: uppercase; letter-spacing: 2.5px; font-size: 12.5px; color: var(--text); }
+
+/* Коробки: толстая кремовая рамка и цветная «тень». */
+.card, .box, .note, .rows, .hero, .botcard, input, textarea, .botsay textarea, button.wide, .hint, .banner {
+  border: 3px solid var(--edge) !important; border-radius: 18px; background-color: var(--card);
+}
+.card, .box, .rows, .hero, .botcard, .banner { box-shadow: 5px 7px 0 var(--pink); }
+.card:nth-of-type(5n+2), .botcard:nth-of-type(5n+2) { box-shadow: 5px 7px 0 var(--lime); }
+.card:nth-of-type(5n+3), .botcard:nth-of-type(5n+3) { box-shadow: 5px 7px 0 var(--cyan); }
+.card:nth-of-type(5n+4), .botcard:nth-of-type(5n+4) { box-shadow: 5px 7px 0 var(--violet); }
+.card:nth-of-type(5n+5), .botcard:nth-of-type(5n+5) { box-shadow: 5px 7px 0 var(--yellow); }
+.card { margin: 16px 0 0; padding: 14px 16px; width: calc(100% - 6px); }
+.card b { font-size: 20px; line-height: 1.15; }
+.card .salary { font-family: "Fira Sans Condensed", sans-serif; font-weight: 800; font-size: 18px; color: var(--text); }
+.card .meta { font-size: 12.5px; }
+.card.ghost { box-shadow: none; border-color: var(--line) !important; }
+.rows { box-shadow: 5px 7px 0 var(--cyan); }
+.rows.form { box-shadow: 5px 7px 0 var(--violet); border-radius: 18px; }
+.row { border-top-color: var(--line); }
+input, textarea { color: var(--text); background: var(--deep); }
+input:focus, textarea:focus { outline: none; box-shadow: 4px 5px 0 var(--yellow); }
+
+/* Метки и номер — жёлтые «таблетки». */
+.badge { background: var(--yellow); color: #111; border: 2.5px solid #111; border-radius: 10px; font-weight: 500; }
+.chips { padding: 12px 6px 8px 0; gap: 8px; }
+.chips button { padding: 8px 14px; border: 2.5px solid var(--edge); border-radius: 999px; background: var(--card); color: var(--text); font-weight: 700; font-size: 15px; box-shadow: 3px 4px 0 var(--lime); }
+.chips button:nth-child(3n+2) { box-shadow: 3px 4px 0 var(--cyan); }
+.chips button:nth-child(3n+3) { box-shadow: 3px 4px 0 var(--pink); }
+.chips button.on { background: var(--yellow); border-color: var(--edge); color: #111; }
+
+/* Кнопки: главная — синяя, остальные — тёмные в рамке. */
+.bar .primary, button.wide.primary, .botbtn.primary, #more, .botsay button { background: var(--accent); color: #ffffff; border: 3px solid var(--edge); box-shadow: 4px 6px 0 var(--pink); }
+.bar .secondary, .botbtn, button.wide { background: var(--card); color: var(--text); border: 3px solid var(--edge); box-shadow: 4px 6px 0 var(--lime); }
+.bar .star.on { color: #111; background: var(--yellow); border-color: var(--edge); }
+button.wide.danger, .botbtn.danger { background: var(--red); color: #ffffff; border: 3px solid var(--edge); box-shadow: 4px 6px 0 var(--yellow); }
+.bar { gap: 12px; background: var(--bg); }
+.bar button { border-radius: 16px; }
+#apply.done { background: var(--card); color: var(--lime); border: 3px solid var(--lime); box-shadow: none; }
+.botbtn { border-radius: 14px; }
+button.link { color: var(--text); text-decoration: underline; text-decoration-color: var(--lime); text-decoration-thickness: 3px; text-underline-offset: 5px; font-family: "Fira Sans Condensed", sans-serif; font-weight: 800; }
+
+/* Нижнее меню — отдельные плитки с цветной тенью, выбранная залита бирюзовым. */
+#tabs { gap: 10px; padding: 0; background: none; box-shadow: none; border-radius: 0; width: min(calc(100% - 28px), 440px); }
+#tabs button { height: 62px; border: 3px solid var(--edge); border-radius: 16px; background: var(--card); color: var(--text); font-weight: 700; font-size: 13.5px; box-shadow: 4px 6px 0 var(--pink); }
+#tabs button:nth-child(2) { box-shadow: 4px 6px 0 var(--lime); }
+#tabs button:nth-child(3) { box-shadow: 4px 6px 0 var(--yellow); }
+#tabs button:nth-child(4) { box-shadow: 4px 6px 0 var(--violet); }
+#tabs button.on { background: var(--cyan); color: #111; font-weight: 800; }
+
+/* Шаги отклика — «машинные» метки; последний — светлый. */
+.step { background: none; border: 2px solid var(--line); border-radius: 10px; color: var(--muted); font-size: 12.5px; }
+.step.last { background: none; border-color: var(--edge); color: var(--text); animation: rise .4s ease both; }
+.appicon { background: var(--deep); border: 2px solid var(--line); }
+
+/* Прочее: «❓», лист снизу, переключатель, баннер, знакомство, заставка. */
+.hint { border-radius: 12px; box-shadow: 3px 4px 0 var(--yellow); }
+.sheet { background: var(--card); border-top: 3px solid var(--edge); }
+.switch { background: var(--line); }
+.switch.on { background: var(--lime); }
+.switch.on::after { background: #111; }
+.banner { background: var(--yellow); color: #111; box-shadow: 5px 7px 0 var(--pink); }
+.banner button { background: #111; color: var(--yellow); border: 0; }
+.err { background: rgba(255, 63, 142, .14); color: var(--pink); border: 2px solid var(--pink); }
+.intro { background: var(--bg); color: var(--text); }
+.intro .bars span { background: var(--line); }
+.intro .bars i { background: var(--yellow); }
+.intro .skip { background: var(--card); color: var(--text); border: 2px solid var(--edge); }
+.intro .c { border: 3px solid var(--edge); box-shadow: 6px 8px 0 var(--pink); background: var(--card); }
+.intro .c1 { background: linear-gradient(var(--pink) 45%, var(--card) 45%); }
+.intro .c2 { background: linear-gradient(var(--lime) 45%, var(--card) 45%); box-shadow: 6px 8px 0 var(--cyan); }
+.intro .go { background: var(--accent); border: 3px solid var(--edge); box-shadow: 5px 7px 0 var(--pink); border-radius: 18px; }
+.radar .ring { border-color: var(--pink); }
+#splash b { font-style: italic; }
+.botcard blockquote { border-left-color: var(--yellow); }
+.botcard a, .pop .link { color: var(--link); }

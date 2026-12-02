@@ -72,6 +72,9 @@ el("share").setAttribute("aria-label", text.share);
 el("fav").setAttribute("aria-label", text.favsHead);
 app?.ready();
 app?.expand();
+// Вид «как geek.md» — всегда тёмный (владелец 02.12): шапка, фон и нижняя полоса Telegram — того же цвета, что страница.
+if (has("6.1")) { app.setHeaderColor("#1b1c23"); app.setBackgroundColor("#1b1c23"); }
+if (has("7.10")) app.setBottomBarColor("#1b1c23");
 if (has("8.0")) app.requestFullscreen();
 if (has("7.7")) app.disableVerticalSwipes();
 
