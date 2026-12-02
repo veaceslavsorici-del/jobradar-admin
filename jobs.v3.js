@@ -850,6 +850,33 @@ function safeHtml(html) {
   return fragment;
 }
 
+// «📷» (бот v1050: логотип компании): фото уменьшается до 1600 px по большей стороне (JPEG, белый фон под прозрачным), бот получает его
+// как фото в чате; слова в поле — подписью.
+el("botPhotoBtn").addEventListener("click", () => { tap(); el("botPhoto").click(); });
+el("botPhoto").addEventListener("change", async () => {
+  const file = el("botPhoto").files?.[0];
+  el("botPhoto").value = "";
+  if (!file) return;
+  const photo = await shrinkPhoto(file).catch(() => null);
+  if (!photo) return sheet(text.fail);
+  const caption = el("botText").value.trim();
+  el("botText").value = "";
+  botAct({ photo, ...(caption ? { text: caption } : {}) });
+});
+
+async function shrinkPhoto(file) {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  const context = canvas.getContext("2d");
+  context.fillStyle = "#ffffff";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL("image/jpeg", 0.9);
+}
+
 el("botSend").addEventListener("click", () => {
   const value = el("botText").value.trim();
   if (!value) return;

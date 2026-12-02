@@ -190,3 +190,4 @@ textarea { width: 100%; padding: 11px 12px; border: 1px solid var(--line); borde
 /* Кнопки собеседования под откликом в «📨 Мои отклики» (бот v1048). */
 .appacts { margin: 8px 0 0; }
 .appacts .botbtn { display: block; text-align: center; }
+.botsay button.photo { width: 52px; background: var(--card); color: var(--text); border: 1px solid var(--line); }
