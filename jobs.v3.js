@@ -774,6 +774,20 @@ function drawBot() {
   }));
 }
 
+// Надпись кнопки со значком: значок — картинка (бот v1059: свой эмодзи Telegram кнопки — логотип MIA, «Поделиться», логотипы фирм —
+// приходит ссылкой icon; владелец 02.12: «Логотип MIA нету — нужно добавить»). Без значка — одна надпись, как прежде.
+function labelWithIcon(node, label, icon) {
+  if (!icon) {
+    node.textContent = label;
+    return;
+  }
+  const picture = document.createElement("img");
+  picture.className = "btnicon";
+  picture.src = icon;
+  picture.alt = "";
+  node.replaceChildren(picture, document.createTextNode(label));
+}
+
 function botCard(screen, press = botPress) {
   const card = document.createElement("div");
   card.className = "botcard";
@@ -812,7 +826,7 @@ function botCard(screen, press = botPress) {
       const node = document.createElement("button");
       node.type = "button";
       node.className = b.style === "success" ? "botbtn primary" : b.style === "danger" ? "botbtn danger" : "botbtn";
-      node.textContent = b.text;
+      labelWithIcon(node, b.text, b.icon);
       node.addEventListener("click", () => { tap(); press(b, screen); });
       line.append(node);
     }
@@ -1017,7 +1031,7 @@ function drawOptions() {
     }),
     // v1043 бота (владелец: «Кнопка роль не сработала правильно, всё должно работать в мини апп»): выбор роли — здесь; старый бот — экран в чате.
     field(O.labels.role, O.labels.roleSeek ? (O.role === "employer" ? O.labels.roleEmployer : O.labels.roleSeek) : "", () => (O.labels.roleSeek ? rolePage() : goLink(`${BOT}?start=role`))),
-    field(O.labels.donate, "", () => textPage(O.labels.donate, O.texts.donate, [{ label: O.labels.donatePay, click: () => openOut(O.links.donate), main: true }])),
+    field(O.labels.donate, "", () => textPage(O.labels.donate, O.texts.donate, [{ label: O.labels.donatePay, icon: "icons/mia.png", click: () => openOut(O.links.donate), main: true }])),
     field(O.labels.fb, "", () => openOut(O.links.fb)),
   );
   el("helpHead").textContent = O.labels.help;
@@ -1082,7 +1096,7 @@ function textPage(title, body, buttons, from = "me") {
     const button = document.createElement("button");
     button.type = "button";
     button.className = b.danger ? "wide danger" : b.main ? "wide primary" : "wide";
-    button.textContent = b.label;
+    labelWithIcon(button, b.label, b.icon);
     button.addEventListener("click", () => { tap(); b.click(); });
     return button;
   }));

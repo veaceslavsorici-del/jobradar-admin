@@ -172,7 +172,7 @@ textarea { width: 100%; padding: 11px 12px; border: 1px solid var(--line); borde
 .intro .go { border: 0; border-radius: 30px; padding: 18px; background: #6d3df5; color: #ffffff; font-size: 18px; font-weight: 700; font-family: inherit; box-shadow: 0 10px 24px rgba(109, 61, 245, .45); }
 /* Кабинет работодателя — экраны бота (бот v1046): карточка с текстом, кнопки рядами, нижнее меню, поле ответа. */
 .botcard { margin: 12px 0 0; padding: 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
-.botcard img { display: block; width: 100%; margin: 0 0 10px; border-radius: 12px; }
+.botcard > img { display: block; width: 100%; margin: 0 0 10px; border-radius: 12px; } /* картинка экрана, не значок кнопки */
 .botcard p { margin: 0 0 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .botcard a { color: var(--link); }
 .botcard blockquote { margin: 6px 0; padding: 0 0 0 10px; border-left: 3px solid var(--line); }
@@ -302,3 +302,5 @@ button.link { color: var(--text); text-decoration: underline; text-decoration-co
 #splash b { font-style: italic; }
 .botcard blockquote { border-left-color: var(--yellow); }
 .botcard a, .pop .link { color: var(--link); }
+/* Значок кнопки картинкой (логотип MIA, «Поделиться», логотипы фирм) — рядом с надписью, высотой со строку. */
+.btnicon { display: inline-block; width: 1.4em; height: 1.4em; margin-right: 8px; vertical-align: -0.35em; border-radius: 6px; object-fit: contain; }
