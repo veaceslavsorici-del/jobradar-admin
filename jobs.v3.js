@@ -493,9 +493,16 @@ async function loadMe() {
       return;
     }
   }
+  drawAsks(me.asks ?? []);
   drawApps(me.apps);
   drawRates(me);
   drawFavs(me.favs ?? []);
+}
+
+// Вопросы, которые бот прислал сам и на которые человек ещё не ответил (бот v1054: «Вы ещё ищете?», «Нашли работу?», «Что мешает?», оценка
+// бота) — сверху вкладки, тем же текстом и кнопками, что в чате; нажатие — боту (seekerPress).
+function drawAsks(asks) {
+  el("asksList").replaceChildren(...asks.map((ask) => botCard({ text: ask.text, html: false, buttons: ask.buttons }, seekerButton)));
 }
 
 // v1038 бота: «🌟 Можно оценить работодателя» (звёзды — как «🌟 N» бота), «🗑 Очистить историю», «🌟 Топ работодателей».
@@ -1548,6 +1555,7 @@ async function seekerPress(data, from = "apps") {
   } else if (answer.toast) {
     sheet(answer.toast.text);
   }
+  me = null; // ответ записан — «📨 Отклики» перечитываются, отвеченный вопрос уходит
   loadMe();
 }
 
