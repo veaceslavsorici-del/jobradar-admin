@@ -97,6 +97,8 @@ function tag(label, className) {
 }
 
 // ── Вкладки ──
+const HINT_KEYS = { list: "find", job: "apply", apps: "myapps", me: "me" };
+
 function show(view) {
   const page = view === "job" || view === "edit"; // своя страница: без вкладок, с «Назад»
   for (const name of ["list", "map", "apps", "me", "job", "edit"]) el(`${name}View`).hidden = name !== view;
@@ -107,6 +109,10 @@ function show(view) {
     else app.BackButton.hide();
   }
   el("back").hidden = view !== "job" || has("6.1"); // в Telegram — его кнопка «Назад» вверху
+  // «❓» — картинка-подсказка этого экрана (бот v1051, та же, что «❓» в боте); у работодателя во вкладке «Я» — свои «❓» на экранах бота.
+  const hint = HINT_KEYS[view];
+  el("hint").hidden = !hint || !app?.initData || (view === "me" && opts?.role === "employer");
+  el("hint").onclick = () => { tap(); seekerPress(`gd:${hint}`, view); };
   animate(el(`${view}View`), page ? "push" : "enter");
   if (!page) animate(el(`tab-${view}`), "pop");
   window.scrollTo(0, 0);
@@ -700,6 +706,13 @@ async function postScreen(body) {
   return response.json();
 }
 
+function openAdmin() {
+  el("meForm").hidden = true;
+  el("botView").hidden = false;
+  el("botText").placeholder = text.botSay;
+  botAct({ text: "/admin" });
+}
+
 function drawEmployer() {
   el("meEmpty").hidden = true;
   el("meForm").hidden = true;
@@ -717,7 +730,7 @@ async function botAct(body, tapped = null) {
   } catch {
     return sheet(text.fail);
   }
-  if (!answer.employer) {
+  if (!answer.employer && !answer.admin) {
     el("botView").hidden = true;
     return loadForm();
   }
@@ -887,6 +900,7 @@ el("botSend").addEventListener("click", () => {
 
 function drawForm() {
   const { labels: L, values: v, options: o } = form;
+  el("botView").hidden = true; // вернулись из админ-панели (бот v1051)
   for (const id of ["profileHead", "profileRows"]) el(id).hidden = false;
   el("meEmpty").hidden = true;
   el("meForm").hidden = false;
@@ -983,6 +997,8 @@ function drawOptions() {
   const current = O.langs.find((l) => l.code === O.lang)?.label ?? "";
   el("optsHead").textContent = O.labels.options;
   el("optsRows").replaceChildren(
+    // v1051 бота: «🛠 Админ-панель» — только владельцу; её экраны — экранами бота здесь же.
+    ...(O.admin ? [field(O.admin, "", openAdmin)] : []),
     field(O.labels.language, current, () => {
       editPage(O.labels.language);
       el("editOptions").replaceChildren(...O.langs.map((l) => option(l.label, l.code === O.lang, () => setLang(l.code))));
@@ -1517,7 +1533,7 @@ function appActions(rows) {
 }
 
 // Нажатие соискателя на кнопку бота (бот v1048, POST ?screen): ответ бота — экраном здесь (не в чате); «Мои отклики» обновляются.
-async function seekerPress(data) {
+async function seekerPress(data, from = "apps") {
   let answer;
   try {
     answer = await postScreen({ data });
@@ -1526,7 +1542,7 @@ async function seekerPress(data) {
   }
   const shown = (answer.screens ?? []).filter((screen) => screen.edit !== "markup" && (screen.text || screen.buttons.length > 0));
   if (shown.length > 0) {
-    editPage("", "apps");
+    editPage("", from);
     el("editOptions").replaceChildren(...shown.map((screen) => botCard(screen, seekerButton)));
   } else if (answer.toast) {
     sheet(answer.toast.text);
