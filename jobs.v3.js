@@ -1513,7 +1513,8 @@ function drawApps(apps) {
   }));
 }
 
-// Кнопки собеседования под откликом (бот v1048): те же, что в сообщении бота («✅ Подойдёт / ❌ Не смогу», «Как прошло?»); span внутри
+// Кнопки под откликом — те же, что в сообщении бота: собеседование (бот v1048: «✅ Подойдёт / ❌ Не смогу», «Как прошло?») и вопросы
+// об отклике на сайте (бот v1053: «Получилось отправить?», «💬 Вам ответили?», «🔁 Напомнить компании»); span внутри
 // кнопки-карточки — нажатие не открывает вакансию.
 function appActions(rows) {
   const box = document.createElement("div");
@@ -1550,11 +1551,13 @@ async function seekerPress(data, from = "apps") {
   loadMe();
 }
 
-// Кнопка под экраном бота у соискателя: «похожая вакансия» — её страница здесь; «✅ Я вступил» и кнопки собеседования — боту; ссылка — открыть.
+// Кнопка под экраном бота у соискателя: «похожая вакансия» — её страница здесь; «✅ Я вступил», кнопки собеседования и вопросов об отклике
+// на сайте — боту (v1053); «📋 Скопировать номер / почту» — копия здесь; ссылка — открыть.
 function seekerButton(b) {
   const similar = /^vsim:(\d+)$/.exec(b.callback_data ?? "");
   if (similar) return openJob(Number(similar[1]));
   if (b.callback_data) return seekerPress(b.callback_data);
+  if (b.copy_text) return copyText(b.copy_text.text);
   if (b.url?.startsWith("https://t.me/")) return app.openTelegramLink(b.url);
   if (b.url) openOut(b.url);
 }
