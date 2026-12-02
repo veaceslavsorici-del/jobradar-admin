@@ -749,7 +749,7 @@ function drawBot() {
   }));
 }
 
-function botCard(screen) {
+function botCard(screen, press = botPress) {
   const card = document.createElement("div");
   card.className = "botcard";
   if (screen.photo) {
@@ -772,7 +772,7 @@ function botCard(screen) {
       node.type = "button";
       node.className = b.style === "success" ? "botbtn primary" : b.style === "danger" ? "botbtn danger" : "botbtn";
       node.textContent = b.text;
-      node.addEventListener("click", () => { tap(); botPress(b, screen); });
+      node.addEventListener("click", () => { tap(); press(b, screen); });
       line.append(node);
     }
     card.append(line);
@@ -1447,11 +1447,57 @@ function drawApps(apps) {
       chipStep.style.animationDelay = `${150 + i * 140}ms`;
       return chipStep;
     }));
-    body.append(title, company, steps);
+    body.append(title, company, steps, ...(item.actions ? [appActions(item.actions)] : []));
     box.append(icon, body, ...(me.del ? [trash(() => deleteApp(item))] : []));
     box.addEventListener("click", () => { tap(); openJob(item.id); });
     return box;
   }));
+}
+
+// Кнопки собеседования под откликом (бот v1048): те же, что в сообщении бота («✅ Подойдёт / ❌ Не смогу», «Как прошло?»); span внутри
+// кнопки-карточки — нажатие не открывает вакансию.
+function appActions(rows) {
+  const box = document.createElement("div");
+  box.className = "appacts";
+  for (const row of rows) {
+    const line = document.createElement("div");
+    line.className = "botrow";
+    for (const b of row) {
+      const act = tag(b.text, b.style === "success" ? "botbtn primary" : "botbtn");
+      act.setAttribute("role", "button");
+      act.addEventListener("click", (event) => { event.stopPropagation(); tap(); seekerPress(b.callback_data); });
+      line.append(act);
+    }
+    box.append(line);
+  }
+  return box;
+}
+
+// Нажатие соискателя на кнопку бота (бот v1048, POST ?screen): ответ бота — экраном здесь (не в чате); «Мои отклики» обновляются.
+async function seekerPress(data) {
+  let answer;
+  try {
+    answer = await postScreen({ data });
+  } catch {
+    return sheet(text.fail);
+  }
+  const shown = (answer.screens ?? []).filter((screen) => screen.edit !== "markup" && (screen.text || screen.buttons.length > 0));
+  if (shown.length > 0) {
+    editPage("", "apps");
+    el("editOptions").replaceChildren(...shown.map((screen) => botCard(screen, seekerButton)));
+  } else if (answer.toast) {
+    sheet(answer.toast.text);
+  }
+  loadMe();
+}
+
+// Кнопка под экраном бота у соискателя: «похожая вакансия» — её страница здесь; «✅ Я вступил» и кнопки собеседования — боту; ссылка — открыть.
+function seekerButton(b) {
+  const similar = /^vsim:(\d+)$/.exec(b.callback_data ?? "");
+  if (similar) return openJob(Number(similar[1]));
+  if (b.callback_data) return seekerPress(b.callback_data);
+  if (b.url?.startsWith("https://t.me/")) return app.openTelegramLink(b.url);
+  if (b.url) openOut(b.url);
 }
 
 // ✖️ на карточке (владелец 01.12, снимок «📨 Мои отклики»: «Добавить кнопку удаление» → «Удалить не корзина а крестик»): span внутри
