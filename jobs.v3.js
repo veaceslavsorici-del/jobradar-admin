@@ -1059,12 +1059,13 @@ function drawOptions() {
 // «📤 Поделиться» (бот v1045; владелец 01.12: «Реф ссылка не правильно работает»): экран бота «🤝 Ваша ссылка для друга» с теми же кнопками.
 // «Telegram» — готовая карточка-приглашение в выбранный чат (бот готовит её по подписи; Telegram 8.0+), а не ссылка t.me/share/url: та ставила
 // адрес первой строкой, текст — после него. WhatsApp и Facebook — их окно, «Скопировать» — текст со ссылкой (Viber, SMS).
+// Логотипы кнопок — как в боте (бот v1059: icons — ссылки на картинки своих эмодзи Telegram; до выкладки бота — без логотипов).
 function invitePage() {
   const I = opts.invite;
   textPage(opts.labels.invite, I.screen, [
-    ...(has("8.0") ? [{ label: "Telegram", click: () => shareInvite(), main: true }] : []),
-    { label: "WhatsApp", click: () => openOut(I.whatsapp) },
-    { label: "Facebook", click: () => openOut(I.facebook) },
+    ...(has("8.0") ? [{ label: "Telegram", icon: I.icons?.telegram, click: () => shareInvite(), main: true }] : []),
+    { label: "WhatsApp", icon: I.icons?.whatsapp, click: () => openOut(I.whatsapp) },
+    { label: "Facebook", icon: I.icons?.facebook, click: () => openOut(I.facebook) },
     { label: I.copyLabel, click: () => copyText(I.copy) },
   ]);
 }
