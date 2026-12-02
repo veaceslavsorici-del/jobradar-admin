@@ -1448,7 +1448,8 @@ async function applyJob(job, extra = {}, tries = 0) {
   if (answer.call) return sheet(answer.text, copyButton(answer), answer.viber ? { label: answer.viberLabel, click: () => app.openLink(answer.viber) } : null, sent);
   if (answer.open) return sheet(answer.text, { label: answer.button, click: () => app.openLink(answer.open) }, sent);
   if (answer.done) {
-    sheet(answer.done);
+    // бот v1055: письмо уходит через 2 минуты — «↩️ Отменить письмо» здесь, как в чате.
+    sheet(answer.done, null, answer.undo ? { label: answer.undo.text, click: () => undoMail(answer.undo.data) } : null);
     if (has("6.1")) app.HapticFeedback.notificationOccurred("success");
     el("apply").textContent = answer.button ?? text.apply;
     el("apply").classList.add("done");
@@ -1456,6 +1457,24 @@ async function applyJob(job, extra = {}, tries = 0) {
     return;
   }
   sheet(answer.error ?? text.fail);
+}
+
+// «↩️ Отменить письмо» (бот v1055, smundo — тот же обработчик, что кнопка в чате): отменено — экран бота и снова «🔥 Откликнуться»;
+// поздно или не вышло — всплывающая строка бота, отклик остаётся.
+async function undoMail(data) {
+  closeSheet();
+  let answer;
+  try {
+    answer = await postScreen({ data });
+  } catch {
+    return sheet(text.fail);
+  }
+  const undone = (answer.screens ?? []).find((screen) => screen.edit !== "markup" && screen.text);
+  sheet(undone?.text ?? answer.toast?.text ?? text.fail);
+  if (!undone) return;
+  el("apply").textContent = text.apply;
+  el("apply").classList.remove("done");
+  me = null;
 }
 
 // Номер — только окном Telegram «Поделиться номером» (6.9+): контакт приходит боту, потом отклик заново.
