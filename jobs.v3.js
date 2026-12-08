@@ -767,7 +767,7 @@ function drawBot() {
   el("botMenu").replaceChildren(...botMenu.flat().map((b) => {
     const chip = document.createElement("button");
     chip.type = "button";
-    chip.className = b.style === "success" ? "chip on" : "chip";
+    chip.className = b.style === "primary" ? "chip on" : "chip"; // бот v1061: главная кнопка — style primary (была success)
     chip.textContent = b.text;
     chip.addEventListener("click", () => { tap(); if (b.request_contact) botContact(); else botAct({ text: b.text }); });
     return chip;
@@ -825,7 +825,7 @@ function botCard(screen, press = botPress) {
     for (const b of row) {
       const node = document.createElement("button");
       node.type = "button";
-      node.className = b.style === "success" ? "botbtn primary" : b.style === "danger" ? "botbtn danger" : "botbtn";
+      node.className = b.style === "primary" ? "botbtn primary" : b.style === "danger" ? "botbtn danger" : "botbtn";
       labelWithIcon(node, b.text, b.icon);
       node.addEventListener("click", () => { tap(); press(b, screen); });
       line.append(node);
@@ -1569,7 +1569,7 @@ function appActions(rows) {
     const line = document.createElement("div");
     line.className = "botrow";
     for (const b of row) {
-      const act = tag(b.text, b.style === "success" ? "botbtn primary" : "botbtn");
+      const act = tag(b.text, b.style === "primary" ? "botbtn primary" : "botbtn");
       act.setAttribute("role", "button");
       act.addEventListener("click", (event) => { event.stopPropagation(); tap(); seekerPress(b.callback_data); });
       line.append(act);
