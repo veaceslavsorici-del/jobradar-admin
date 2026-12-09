@@ -188,9 +188,10 @@ export function buildSite(feed: Feed): Page[] {
         lastmod: list[0].date,
         html: layout(lang, `${lang}/${place}/`, `${where} — ${t.jobs(list.length)}`,
           topCompanies(list), [home, ["", placeName(place)]],
+          // Сначала вакансии, потом профессии (владелец 09.12: «да» — у Кишинёва ~120 профессий стояли 4 экрана до первой вакансии).
           `<p class="fresh">${esc(t.fresh)}: ${esc(day(lang, list[0].date))}</p>${cta(lang)}` +
-            links(t.profs, profs.filter(([prof]) => profPage(place, prof)).map(([prof, of]) => [`${PATH}${lang}/${place}/${slug(prof)}.html`, profName(prof), of.length])) +
-            `<h2>${esc(t.latest)}</h2>${jobList(lang, list.slice(0, CITY_LIST))}`),
+            `<h2>${esc(t.latest)}</h2>${jobList(lang, list.slice(0, CITY_LIST))}` +
+            links(t.profs, profs.filter(([prof]) => profPage(place, prof)).map(([prof, of]) => [`${PATH}${lang}/${place}/${slug(prof)}.html`, profName(prof), of.length]))),
       });
 
       for (const [prof, of] of profs.filter(([prof]) => profPage(place, prof))) {

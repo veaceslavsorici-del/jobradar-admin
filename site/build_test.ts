@@ -51,6 +51,7 @@ Deno.test("сайт 2. страница — у каждого города и у
   assert(city.includes(`<li><a href="/jobradar-admin/ru/chisinau/cook.html">Повар <span>3</span></a></li>`), "профессия с 3 — ссылкой");
   assert(!city.includes(`>Программист <span>`), "профессии с 1 нет в списке (страницы нет)");
   assert(city.includes(`<h3>Frontend developer</h3>`), "её вакансия — на странице города");
+  assert(city.indexOf(`<ul class="jobs">`) < city.indexOf(`<ul class="links">`), "на странице города вакансии — до списка профессий");
   const home = page(pages, "ru/index.html");
   assert(home.includes(`<li><a href="/jobradar-admin/ru/balti/">Бельцы <span>2</span></a></li>`), "город с 2 — ссылкой на свою страницу");
   assert(!page(pages, "ru/balti/index.html").includes(`<ul class="links">`), "в Бельцах профессий со своей страницей нет — списка нет");
