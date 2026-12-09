@@ -235,7 +235,8 @@ function render() {
 async function load() {
   if (state.loading) return;
   if (!tg || !tg.initData) {
-    setStatus("Откройте админку кнопкой «🖥 Админка» в /admin в боте.");
+    // Вне Telegram (браузер, Google) подписи нет и админка пуста: человек открыл адрес сайта — ведём на страницы вакансий (F98, 09.12).
+    location.replace(navigator.language.startsWith("ro") ? "ro/" : "ru/");
     return;
   }
   state.loading = true;
