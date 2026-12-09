@@ -1,5 +1,6 @@
 // Страницы вакансий для Google (site/build.ts). Ловит: название или компания с чужого сайта попадают в страницу как код (скрипт, тег);
-// у страницы скрипт или нет запрета скриптов; тонкая страница (меньше 3 вакансий) или ссылка на страницу, которой нет; «Откликнуться» без
+// у страницы скрипт или нет запрета скриптов; тонкая страница профессии (меньше 3 вакансий), город без своей страницы, строка списка без
+// ссылки (владелец 09.12: «Бричаны 1» не нажимались) или ссылка на страницу, которой нет; «Откликнуться» без
 // метки сайта (_w) — бот не посчитает; неверное число в заголовке («5 вакансия»); ru и ro страницы не ссылаются друг на друга; карта сайта
 // без какой-то страницы.
 import { BASE, buildSite, esc, sitemap, slug, type Feed, type Item } from "./build.ts";
@@ -36,20 +37,30 @@ Deno.test("сайт 1. чужой текст — только текстом: с
   eq(esc(`a&b<c>"d'`), "a&amp;b&lt;c&gt;&quot;d&#39;");
 });
 
-Deno.test("сайт 2. страницы — от 3 вакансий: город и «профессия + город»; меньше — строкой без ссылки; «Откликнуться» — v<id>_w", () => {
+Deno.test("сайт 2. страница — у каждого города и у «профессии + город» от 3; в списках только ссылки на свои страницы; «Откликнуться» — v<id>_w", () => {
   next = 100;
   const items = [
     job("chisinau", "cook"), job("chisinau", "cook"), job("chisinau", "cook"), // 3 повара — своя страница
     job("chisinau", "it.developer", { title: both("Frontend developer") }), // 1 программист — без страницы
-    job("balti", "cook"), job("balti", "cook"), // Бельцы: 2 вакансии — без страницы города
+    job("balti", "cook"), job("balti", "cook"), // Бельцы: 2 вакансии — страница города есть, страницы «Повар, Бельцы» нет
   ];
   const pages = buildSite(feedOf(items));
-  eq(pages.map((p) => p.path).sort(), ["ro/chisinau/cook.html", "ro/chisinau/index.html", "ro/index.html", "ru/chisinau/cook.html", "ru/chisinau/index.html", "ru/index.html"]);
+  eq(pages.map((p) => p.path).sort(), ["ro/balti/index.html", "ro/chisinau/cook.html", "ro/chisinau/index.html", "ro/index.html",
+    "ru/balti/index.html", "ru/chisinau/cook.html", "ru/chisinau/index.html", "ru/index.html"]);
   const city = page(pages, "ru/chisinau/index.html");
-  assert(city.includes(`<a href="/jobradar-admin/ru/chisinau/cook.html">Повар</a> <span>3</span>`), "профессия с 3 — ссылкой");
-  assert(city.includes(`<li>Программист <span>1</span></li>`), "профессия с 1 — без ссылки");
+  assert(city.includes(`<li><a href="/jobradar-admin/ru/chisinau/cook.html">Повар <span>3</span></a></li>`), "профессия с 3 — ссылкой");
+  assert(!city.includes(`>Программист <span>`), "профессии с 1 нет в списке (страницы нет)");
+  assert(city.includes(`<h3>Frontend developer</h3>`), "её вакансия — на странице города");
   const home = page(pages, "ru/index.html");
-  assert(home.includes(`<li>Бельцы <span>2</span></li>`), "город с 2 — без ссылки");
+  assert(home.includes(`<li><a href="/jobradar-admin/ru/balti/">Бельцы <span>2</span></a></li>`), "город с 2 — ссылкой на свою страницу");
+  assert(!page(pages, "ru/balti/index.html").includes(`<ul class="links">`), "в Бельцах профессий со своей страницей нет — списка нет");
+  for (const p of pages) {
+    for (const li of p.html.match(/<ul class="links">.*?<\/ul>/gs)?.join("").match(/<li>.*?<\/li>/g) ?? []) {
+      assert(li.startsWith("<li><a href="), `${p.path}: строка списка без ссылки: ${li}`);
+      const href = li.match(/href="\/jobradar-admin\/(.*?)"/)![1].replace(/\/$/, "/index.html");
+      assert(pages.some((q) => q.path === href), `${p.path}: ссылка на страницу, которой нет: ${href}`);
+    }
+  }
   assert(page(pages, "ru/chisinau/cook.html").includes(`href="https://jobradar.md/v100_w"`), "отклик — ссылка в бот с меткой сайта");
   assert(home.includes(`href="https://jobradar.md/src_web"`), "кнопка «Открыть JobRadar» — с меткой сайта");
   eq(slug("it.developer"), "it-developer");

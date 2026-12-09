@@ -36,7 +36,12 @@ h2 { display: inline-block; margin: 30px 0 4px; font-size: 22px; padding-bottom:
 .job .salary { font: 800 18px "Fira Sans Condensed", Arial, sans-serif; }
 .job .meta { color: var(--muted); font: 500 12.5px "Fira Mono", monospace; letter-spacing: 1px; }
 .job .apply { margin-top: 10px; padding: 8px 14px; font-size: 16px; }
-.links { list-style: none; margin: 6px 0 0; padding: 0; columns: 2 220px; }
-.links li { padding: 4px 0; break-inside: avoid; }
+/* Города и профессии — плитками-«таблетками», как кнопка языка: вся плитка нажимается, цветная тень по очереди. */
+.links { display: flex; flex-wrap: wrap; gap: 10px 8px; list-style: none; margin: 10px 4px 0 0; padding: 0; }
+.links a { display: inline-block; padding: 6px 12px; border: 2.5px solid var(--edge); border-radius: 999px; background: var(--card); color: var(--text); text-decoration: none; box-shadow: 3px 4px 0 var(--pink); }
+.links li:nth-child(5n+2) a { box-shadow: 3px 4px 0 var(--lime); }
+.links li:nth-child(5n+3) a { box-shadow: 3px 4px 0 var(--cyan); }
+.links li:nth-child(5n+4) a { box-shadow: 3px 4px 0 var(--violet); }
+.links li:nth-child(5n+5) a { box-shadow: 3px 4px 0 var(--yellow); }
 .links span { color: var(--muted); font: 500 12.5px "Fira Mono", monospace; }
 footer { margin-top: 36px; padding-top: 14px; border-top: 1px solid #3a3b45; color: var(--muted); font-size: 14px; }

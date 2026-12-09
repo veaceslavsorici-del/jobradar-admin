@@ -14,7 +14,9 @@ type Both = Record<Lang, string>;
 export type Item = { id: number; title: Both; company: string; salary: Both; type: Both; place: string; prof: string | null; sphere: string; date: string };
 export type Feed = { items: Item[]; places: Record<string, Both>; professions: Record<string, Both>; spheres: Record<string, Both> };
 
-// Своя страница — у города от 3 вакансий и у профессии в городе от 3 (меньше — тонкая страница, Google таких не любит).
+// Своя страница — у каждого города с вакансиями (человеку из Бричан нужна и одна вакансия; владелец 09.12, снимок списка городов:
+// «Исправь» — города с 1–2 вакансиями стояли текстом без ссылки) и у профессии в городе от 3 (меньше — тонкая страница, Google таких
+// не любит; её вакансии — на странице города). В списках — только то, у чего есть страница: каждая строка нажимается.
 const PAGE_MIN = 3;
 const CITY_LIST = 60; // вакансий на странице города и «всей Молдовы» (новые первыми)
 const PROF_LIST = 120;
@@ -139,9 +141,9 @@ function jobList(lang: Lang, items: Item[]): string {
 </ul>`;
 }
 
-function links(title: string, rows: [string | null, string, number][]): string {
+function links(title: string, rows: [string, string, number][]): string {
   if (rows.length === 0) return "";
-  return `<h2>${esc(title)}</h2><ul class="links">${rows.map(([href, label, n]) => `<li>${href ? `<a href="${href}">${esc(label)}</a>` : esc(label)} <span>${n}</span></li>`).join("")}</ul>`;
+  return `<h2>${esc(title)}</h2><ul class="links">${rows.map(([href, label, n]) => `<li><a href="${href}">${esc(label)} <span>${n}</span></a></li>`).join("")}</ul>`;
 }
 
 function countBy<K>(items: Item[], key: (v: Item) => K): Map<K, Item[]> {
@@ -157,7 +159,6 @@ function countBy<K>(items: Item[], key: (v: Item) => K): Map<K, Item[]> {
 export function buildSite(feed: Feed): Page[] {
   const items = [...feed.items].sort(newestFirst);
   const byPlace = countBy(items, (v) => v.place);
-  const cityPage = (place: string) => (byPlace.get(place)?.length ?? 0) >= PAGE_MIN;
   const profPage = (place: string, prof: string) => (byPlace.get(place) ?? []).filter((v) => v.prof === prof).length >= PAGE_MIN;
   const placesSorted = [...byPlace].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
   const pages: Page[] = [];
@@ -175,11 +176,11 @@ export function buildSite(feed: Feed): Page[] {
       html: layout(lang, `${lang}/`, `${t.moldova} — ${t.jobs(items.length)}`,
         topCompanies(items), [["", t.home]],
         `<p class="fresh">${esc(t.fresh)}: ${esc(day(lang, items[0].date))}</p>${cta(lang)}` +
-          links(t.cities, placesSorted.map(([code, list]) => [cityPage(code) ? `${PATH}${lang}/${code}/` : null, placeName(code), list.length])) +
+          links(t.cities, placesSorted.map(([code, list]) => [`${PATH}${lang}/${code}/`, placeName(code), list.length])) +
           `<h2>${esc(t.latest)}</h2>${jobList(lang, items.slice(0, CITY_LIST))}`),
     });
 
-    for (const [place, list] of placesSorted.filter(([code]) => cityPage(code))) {
+    for (const [place, list] of placesSorted) {
       const where = t.place(placeName(place), place);
       const profs = [...countBy(list.filter((v) => v.prof), (v) => v.prof!)].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
       pages.push({
@@ -188,7 +189,7 @@ export function buildSite(feed: Feed): Page[] {
         html: layout(lang, `${lang}/${place}/`, `${where} — ${t.jobs(list.length)}`,
           topCompanies(list), [home, ["", placeName(place)]],
           `<p class="fresh">${esc(t.fresh)}: ${esc(day(lang, list[0].date))}</p>${cta(lang)}` +
-            links(t.profs, profs.map(([prof, of]) => [profPage(place, prof) ? `${PATH}${lang}/${place}/${slug(prof)}.html` : null, profName(prof), of.length])) +
+            links(t.profs, profs.filter(([prof]) => profPage(place, prof)).map(([prof, of]) => [`${PATH}${lang}/${place}/${slug(prof)}.html`, profName(prof), of.length])) +
             `<h2>${esc(t.latest)}</h2>${jobList(lang, list.slice(0, CITY_LIST))}`),
       });
 
