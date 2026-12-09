@@ -19,3 +19,5 @@ jobs:
           deno-version: v2.x
       - name: Проверка страницы (запреты, адреса, CSP)
         run: deno run --allow-read check.ts
+      - name: Проверка сборщика страниц для Google
+        run: deno test --allow-read site/build_test.ts

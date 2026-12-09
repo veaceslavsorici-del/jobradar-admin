@@ -1,0 +1,63 @@
+name: site pages
+
+# Страницы вакансий для Google (владелец 09.12: «сделай страницы для Google»): раз в сутки берёт у бота вакансии (?site=1, без контактов),
+# пишет ru/, ro/ и sitemap.xml (site/build.ts), сохраняет в main — GitHub Pages публикует; изменённые адреса — в IndexNow (Bing, Яндекс).
+on:
+  schedule:
+    - cron: "17 3 * * *" # 05:17 по Кишинёву зимой
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write # запись задачей (GITHUB_TOKEN) GitHub Pages сам не публикует — просим сборку явно
+
+concurrency:
+  group: site-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Проверка сборщика
+        run: deno test --allow-read site/build_test.ts
+      - name: Сборка страниц из вакансий бота
+        run: deno run --allow-net=grgsfcutzcyflnqogkbj.supabase.co --allow-read=. --allow-write=. site/build.ts
+      - name: Сохранить в main
+        id: save
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A ru ro sitemap.xml
+          if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
+          git commit -q -m "Страницы вакансий: обновление $(date -u +%F)"
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main
+          echo "pushed=1" >> "$GITHUB_OUTPUT"
+          echo "changed=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- ru ro | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
+      # Документация GitHub: коммиты задачи с GITHUB_TOKEN сборку Pages не запускают — запрос сборки последней версии main.
+      - name: Опубликовать на GitHub Pages
+        if: steps.save.outputs.pushed == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" --jq '.status'
+          # IndexNow — когда страницы уже на сайте (сборка ~1–2 минуты), иначе Bing и Яндекс придут на «404».
+          sha=$(git rev-parse HEAD)
+          for i in $(seq 1 40); do
+            status=$(gh api "repos/${{ github.repository }}/pages/builds/latest" --jq '.commit + " " + .status')
+            echo "сборка: $status"
+            [ "$status" = "$sha built" ] && exit 0
+            [ "$status" = "$sha errored" ] && exit 1
+            sleep 15
+          done
+          exit 1
+      - name: Сообщить Bing и Яндексу (IndexNow)
+        if: steps.save.outputs.changed != ''
+        env:
+          CHANGED: ${{ steps.save.outputs.changed }}
+        run: deno run --allow-net=api.indexnow.org --allow-env=CHANGED site/indexnow.ts
