@@ -970,6 +970,8 @@ function drawForm() {
     field(T.about, v.about || L.none, () => editText("about", T.about, v.about, "area")),
     // v1033 бота: как в «✏️ Изменить» бота — место дома (для «🏠 N км» и «🛣 Как добраться») и резюме (файл — в чате бота).
     ...(L.home ? [field(L.home, v.home ? "✅" : L.none, askHome)] : []),
+    // v1083 бота: «📍 Км до работы» — как «🏠 До N км» / «🚗 Любое расстояние» в боте (v1079); есть только при отмеченном доме.
+    ...(L.maxKm && v.home ? [field(L.maxKm, v.maxKm ? labelOf(o.kmChoices, v.maxKm) : L.kmAny, () => editChoice("maxKm", L.maxKm, [...o.kmChoices, { code: null, label: L.kmAny }], v.maxKm))] : []),
     // v1040 бота: резюме PDF — прямо отсюда (файл с телефона); старый бот (без cvOffer) — экран резюме в чате.
     ...(L.cv ? [field(L.cv, v.cv ? v.cvName || "✅" : L.none, () => (L.cvOffer ? cvPage() : goLink(`${BOT}?start=cv`)))] : []),
   );
@@ -981,6 +983,7 @@ function drawForm() {
     ]),
     toggleRow(L.abroad, v.abroad, () => save("abroad", !v.abroad)),
     ...(L.parent ? [toggleRow(L.parent, v.parent, () => save("parent", !v.parent))] : []), // v1035: как «🕐 Я родитель» в «🔎 Фильтр» бота
+    ...(L.paid ? [toggleRow(L.paid, v.paid, () => save("paid", !v.paid))] : []), // v1078 бота: «💰 Только с зарплатой»
   );
 }
 
